@@ -1,18 +1,16 @@
-«Un sistema en 18 minutos».
+Antes de comprar un agente de IA, ponle un caso que se sale del flujo normal.
 
-Trabajé en una empresa que hacía esa promesa. La cifra llamaba la atención. Cuando miraba el código, faltaban las reglas del negocio y me costaba ver una base que otro equipo pudiera mantener.
+Si el proveedor promete un sistema en 18 minutos, pídele que recorra una solicitud real de principio a fin. La prueba debe mostrar qué regla aplica, qué información consulta, qué puede cambiar y a quién deriva un caso que queda fuera de su autorización.
 
-Si hoy me ofrecieran un sistema hecho con agentes, pediría probarlo con un caso real de mi empresa. ¿Qué dato usa para decidir? ¿Qué hace cuando encuentra una excepción? ¿Dónde compruebo el resultado?
+En un proceso de reembolsos, prueba el mismo conjunto de casos con el flujo actual y con el agente. Incluye un caso normal y otro donde el estado del pago sea incierto. Comprueba si el importe es correcto, si hubo un solo reembolso y cuánto tiempo dedicaron soporte y Finanzas hasta el cierre.
 
-En charlas y conversaciones con gerentes y dueños de empresas he notado la misma urgencia en quien siente que debe capacitarse ya y en quien quiere sacar productos a la carrera. Me recuerda a la época de las puntocom. Yo haría un alto.
+Si el agente prepara el expediente más rápido pero Finanzas recibe más casos incompletos, suma ese trabajo al calcular el ahorro. Si la mejora está en reunir los datos, ese es un buen primer paso para automatizar.
 
-Primero, aprender. Segundo, aprender. Tercero, aprender.
+Antes de ampliar la autonomía, define los permisos, los criterios de calidad y quién puede pausar el sistema. El equipo fija las reglas y el agente actúa dentro de lo acordado.
 
-Dirigir agentes me exige pensar como arquitecto. Tengo que repartir el trabajo, dar contexto a cada agente y definir cómo se verifica lo que entrega. Las personas deciden qué delegar y hasta dónde. La IA trabaja dentro de lo acordado.
-
-En la nota recorro un caso de reembolso para mostrar qué probaría antes de delegar.
+La nota desarrolla el caso de reembolsos y cómo evaluarlo antes de delegar.
 https://cacruz.com/daily/before-you-buy-an-ai-agent
 
-¿Con qué caso de tu empresa probarías a un agente antes de darle autonomía?
+¿Qué excepción incluiría tu empresa en la prueba antes de aprobar la compra?
 
-#InteligenciaArtificial #AgentesDeIA #IngenieriaDeSoftware #Automatizacion #LiderazgoTecnico
+#AgentesDeIA #Automatizacion #Operaciones #TransformacionDigital #GobernanzaDeIA

@@ -1,18 +1,16 @@
-“A system in 18 minutes.”
+Before buying an AI agent, test it on a case that falls outside your usual workflow.
 
-I worked at a company that made that promise. The number got attention. When I looked at the code, the business rules were missing, and it was hard to see a foundation another team could maintain.
+If a vendor promises a system in 18 minutes, ask them to run a real request from start to finish. The test should show which rule the agent applies, what data it uses, what it can change, and who takes over when a case exceeds its authority.
 
-If I were offered a system built with agents today, I’d ask to test it on a real case from my company. What data does it use to decide? What happens when it hits an exception? Where can I verify the outcome?
+For refunds, run the same set of cases through the current workflow and the agent-assisted workflow. Include a routine request and one with an uncertain payment status. Check whether the refund amount was correct, whether it went through exactly once, and how much time support and Finance spent closing the case.
 
-In talks and conversations with managers and business owners, I’ve noticed the same urgency in people who feel they have to learn AI right away and companies rushing to ship products. It reminds me of the dot-com era. I’d pause there.
+If the agent prepares case files faster but Finance receives more incomplete requests, include that work in the savings calculation. If gathering the data is where you save time, start by automating that step.
 
-First, learn. Second, learn. Third, learn.
+Before expanding autonomy, define permissions, quality criteria, and who can pause the system. Your team sets the rules. The agent acts within those limits.
 
-Directing agents means thinking like an architect. I have to divide up the work, give each agent context, and decide how to verify what it delivers. People decide what to delegate and where to set the limits. AI works within those limits.
-
-In the article, I use a refund workflow to show how I’d put this to the test.
+The article walks through the refund workflow and how to evaluate it before delegating.
 https://cacruz.com/daily/before-you-buy-an-ai-agent
 
-What case from your company would you give an agent before letting it act on its own?
+Which exception would your company include in a test before approving the purchase?
 
-#ArtificialIntelligence #AIAgents #SoftwareEngineering #Automation #TechnicalLeadership
+#AIAgents #Automation #BusinessOperations #DigitalTransformation #AIGovernance

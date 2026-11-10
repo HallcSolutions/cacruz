@@ -1,0 +1,18 @@
+«Un sistema en 18 minutos».
+
+Trabajé en una empresa que hacía esa promesa. La cifra llamaba la atención. Cuando miraba el código, faltaban las reglas del negocio y me costaba ver una base que otro equipo pudiera mantener.
+
+Si hoy me ofrecieran un sistema hecho con agentes, pediría probarlo con un caso real de mi empresa. ¿Qué dato usa para decidir? ¿Qué hace cuando encuentra una excepción? ¿Dónde compruebo el resultado?
+
+En charlas y conversaciones con gerentes y dueños de empresas he notado la misma urgencia en quien siente que debe capacitarse ya y en quien quiere sacar productos a la carrera. Me recuerda a la época de las puntocom. Yo haría un alto.
+
+Primero, aprender. Segundo, aprender. Tercero, aprender.
+
+Dirigir agentes me exige pensar como arquitecto. Tengo que repartir el trabajo, dar contexto a cada agente y definir cómo se verifica lo que entrega. Las personas deciden qué delegar y hasta dónde. La IA trabaja dentro de lo acordado.
+
+En la nota recorro un caso de reembolso para mostrar qué probaría antes de delegar.
+https://cacruz.com/daily/before-you-buy-an-ai-agent
+
+¿Con qué caso de tu empresa probarías a un agente antes de darle autonomía?
+
+#InteligenciaArtificial #AgentesDeIA #IngenieriaDeSoftware #Automatizacion #LiderazgoTecnico

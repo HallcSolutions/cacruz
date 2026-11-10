@@ -1,0 +1,279 @@
+{
+  "slug": "before-you-buy-an-ai-agent",
+  "date": "2026-11-10",
+  "title": {
+    "es": "¿Quién le explica el trabajo al agente de IA?",
+    "en": "Who explains the job to the AI agent?"
+  },
+  "summary": {
+    "es": "Mi punto de vista sobre la prisa por adoptar IA y contratar menos gente. Qué tendría que saber un agente sobre el trabajo del equipo y cómo comprobaría si realmente ahorra tiempo.",
+    "en": "My take on the rush to adopt AI and hire fewer people. What an agent would need to know about the team’s work and how I’d check whether it actually saves time."
+  },
+  "tags": ["ia", "agentes", "empresas", "automatización", "evaluación"],
+  "body": {
+    "es": [
+      {
+        "kind": "paragraph",
+        "text": "Imagina que una empresa quiere entregar más rápido y contratar menos gente. Para lograrlo, se plantea encargar un sistema hecho con agentes de IA. Antes de hablar de proveedores, yo le pediría al equipo que me muestre cómo resuelve hoy un caso difícil, qué regla aplica y cómo sabe que quedó bien. Mi punto de vista es que esas respuestas deberían guiar la compra desde el principio."
+      },
+      {
+        "kind": "quote",
+        "text": "Si la empresa todavía no sabe explicar lo que hace su gente, ¿qué le está pidiendo al agente que haga?"
+      },
+      { "kind": "heading", "text": "Cuánto trabajo quedaría en manos del equipo" },
+      {
+        "kind": "paragraph",
+        "text": "Si una empresa espera contratar menos gente gracias a la IA, yo empezaría por medir tareas concretas. Un agente puede detectar un cobro duplicado al consultar el historial, avisar cuando se publica una regla nueva y resolver una excepción si tiene los datos y la autorización para hacerlo. También puede consultar el registro de pagos para verificar que se hizo un solo reembolso por el importe autorizado. Para estimar el ahorro, mediría cuántos casos cierra correctamente de principio a fin, cuántos deriva y cuánto trabajo le queda al equipo."
+      },
+      {
+        "kind": "paragraph",
+        "text": "La encuesta global de McKinsey de 2026 ayuda a poner esa expectativa en perspectiva. El 39 % de quienes respondieron esperaba que la IA redujera la plantilla total de su organización durante el año siguiente. Entre quienes trabajaban en organizaciones que usaban IA, el 14 % dijo que la IA había contribuido a una reducción de la plantilla en el año anterior. Son expectativas y resultados declarados para periodos distintos. En una empresa concreta yo mediría qué trabajo se libera y cuánto se mueve a revisión y excepciones. [McKinsey, 2026](https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai)"
+      },
+      { "kind": "heading", "text": "Qué entiendo por contexto" },
+      {
+        "kind": "paragraph",
+        "text": "A mi juicio, antes de encargar un sistema así, dirección necesita entender qué contexto va a tener el agente. Llamo contexto a la información que el agente tiene disponible al tomar una decisión. Puede incluir la instrucción, la política vigente, los datos de un pedido, los resultados de una consulta y las herramientas que puede usar. A dirección le toca ayudar a definir qué fuente manda, quién resuelve una contradicción y qué decisiones requieren aprobación. Ingeniería convierte esas decisiones en datos accesibles, permisos y pruebas. [Anthropic, Effective context engineering for AI agents, 2025](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)"
+      },
+      {
+        "kind": "paragraph",
+        "text": "En una tienda ficticia, pedir «resuelve reembolsos» deja mucho abierto. El agente que construya el sistema necesita saber qué cuenta como una devolución válida y con qué casos vamos a probarla. Si dejamos otro agente atendiendo solicitudes en producción, este necesita consultar la política vigente, el pedido y el estado del pago en cada caso. Si bodega y el portal muestran estados distintos, alguien de la tienda tiene que decidir cuál sirve como prueba."
+      },
+      { "kind": "heading", "text": "Qué hacía la persona antes de que llegara el agente" },
+      {
+        "kind": "paragraph",
+        "text": "En esa tienda, la persona de soporte verifica de quién es el pedido, consulta si bodega recibió la devolución, descubre si ya se intentó pagar y llama a Finanzas cuando el estado queda en el aire. Quizá el manual diga «verifica la devolución» y el equipo sepa por experiencia que el estado de la tienda puede ir por detrás del registro de bodega. Si entrevisto solo a quien redactó el manual, me pierdo ese detalle."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Yo me sentaría con quien resuelve los casos y seguiría uno normal, uno con excepción y uno reabierto desde que entran hasta que se cierran. Anotaría qué dato usa, en qué sistema lo comprueba, por qué espera, a quién le entrega el caso y qué le permite cerrarlo. Si dos personas aplican criterios distintos, llevaría los casos a quien tiene autoridad para resolver la diferencia. Ese recorrido sigue la idea de DORA de mapear el trabajo real y sus esperas. [Guía de DORA para mapear el flujo de trabajo](https://dora.dev/guides/value-stream-management/)"
+      },
+      {
+        "kind": "paragraph",
+        "text": "En el flujo anterior, soporte reunía los datos, aplicaba la política y coordinaba las excepciones. En el que probaría, el agente reúne evidencia con acceso de solo lectura, el software comprueba las reglas escritas y operaciones toma las decisiones que quedan fuera de la política acordada. El agente puede buscar la confirmación en el registro de bodega si el portal aún muestra la devolución en tránsito. Si tampoco la encuentra allí, deriva el caso a devoluciones con el pedido y lo que ya consultó. Si el pago sigue incierto después de consultar su estado, lo recibe Finanzas y el caso queda abierto."
+      },
+      { "kind": "heading", "text": "Qué estoy comprando y qué voy a delegar" },
+      {
+        "kind": "paragraph",
+        "text": "Puedo encargar un sistema de devoluciones que un proveedor construya con agentes. En ese caso revisaría el software que me entrega, con pruebas sobre pedidos, permisos y pagos, y preguntaría quién podrá mantenerlo. Si el sistema deja un agente actuando cuando llegan solicitudes reales, también probaría cómo decide, qué puede consultar o cambiar y cómo pasa un caso a una persona. Son dos decisiones que conviene separar antes de firmar."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Para mí, la diferencia está en quién elige el siguiente paso. En un flujo fijo, el programa marca el recorrido aunque use IA para leer texto. Un agente puede elegir qué herramienta consultar o si necesita pedir un dato según lo que encuentra. Para comprobar si venció un plazo, usaría una regla de software. Para interpretar un correo confuso, probaría un asistente que prepare el caso. Probaría un agente si investigar excepciones requiere elegir entre varias consultas y esa libertad reduce trabajo frente al flujo fijo. [Anthropic, Building effective agents, 2024](https://www.anthropic.com/research/building-effective-agents)"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Esa etapa de asistencia ya puede aportar valor. Brynjolfsson, Li y Raymond estudiaron a 5.172 personas de atención al cliente en una empresa. Con acceso a un asistente de IA, resolvieron en promedio un 15 % más de casos por hora. Es un resultado de asistencia a personas en ese entorno. Para mi ejemplo, es una razón para medir cuánto ayuda preparar mejor los casos antes de automatizar el pago. [Generative AI at Work, 2025](https://doi.org/10.1093/qje/qjae044)"
+      },
+      { "kind": "heading", "text": "La promesa de los 18 minutos" },
+      {
+        "kind": "paragraph",
+        "text": "Trabajé en una empresa que les decía a sus clientes que podía entregarles un sistema en 18 minutos. Una cifra así llama la atención. Cuando miraba lo que había detrás, faltaban las reglas del negocio y el código era tan difícil de seguir que yo no veía una base sobre la que otro equipo pudiera trabajar. Del lado del cliente, yo haría un alto y pondría la demo al lado de un caso real de mi empresa. ¿Respeta el orden de las aprobaciones? ¿Consulta los datos que usamos para decidir? ¿Qué pasa si el caso se sale del flujo normal? Si para que la demo funcione tengo que saltarme pasos que mi empresa necesita, antes de firmar quiero entender qué falta y cómo se va a resolver."
+      },
+      {
+        "kind": "steps",
+        "items": [
+          "**Tiempo hasta la primera versión.** Mido desde que arranca el agente con el contexto disponible hasta que hay algo que se puede ejecutar. Me dice qué tan rápido puedo poner a prueba una idea.",
+          "**Tiempo que dedica el equipo.** Cuento la preparación de los datos y las reglas, la revisión, las correcciones y las pruebas. Si alguien atiende otro caso mientras el agente trabaja, esa espera puede contar en el calendario sin consumir tiempo activo de esa persona.",
+          "**Tiempo hasta una entrega aceptada.** Mido desde que se toma el trabajo hasta que está en producción y cumple los criterios acordados. Luego miro los fallos que requieren intervención. DORA también mide la entrega y la estabilidad por separado. Su tiempo de entrega del cambio empieza en el commit y termina en producción. [Métricas de entrega de DORA](https://dora.dev/guides/dora-metrics/)"
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "text": "La sensación de velocidad merece su propia comprobación. En un experimento de METR de principios de 2025, 16 desarrolladores experimentados tardaron en promedio un 19 % más en completar tareas en sus propios proyectos de código abierto cuando podían usar IA. La actualización de febrero de 2026 vio indicios de aceleración con herramientas posteriores, pero advirtió que el sesgo de selección y la dificultad de medir el trabajo con agentes en paralelo impedían estimar con fiabilidad cuánto. Para saber qué gana mi equipo, compararía cambios de alcance similar con los mismos criterios de aceptación. [Experimento de METR, 2025](https://arxiv.org/abs/2507.09089) · [Actualización de METR, 2026](https://metr.org/blog/2026-02-24-uplift-update/)"
+      },
+      { "kind": "heading", "text": "Cómo probaría el flujo de reembolsos" },
+      {
+        "kind": "steps",
+        "items": [
+          "**Mido el proceso actual.** Si hasta hoy solo contábamos tickets cerrados, reviso una muestra con datos personales protegidos para saber cuántos quedaron bien resueltos. Contrasto los cierres con el registro de pagos y las reaperturas. Separo los casos normales de las excepciones y mido tiempo hasta el cierre correcto y minutos de trabajo del equipo. Con esa referencia, fijo qué mejora justificaría el piloto y qué errores lo detendrían.",
+          "**Escribo la política y los permisos.** Identifico qué sistema manda para comprobar el pedido, el pago y la devolución. La IA interpreta el mensaje y prepara el expediente con acceso de solo lectura. Un servicio aplica la política vigente y valida el importe. Si falta evidencia, la política es ambigua o el caso excede el límite autorizado, pasa a una persona con el expediente y el motivo.",
+          "**Pruebo los casos difíciles antes de mover dinero.** Repito las pruebas en un entorno aislado con casos normales, pedidos ajenos, solicitudes duplicadas, instrucciones maliciosas dentro del ticket y respuestas perdidas del sistema de pagos. Compruebo el estado final del pedido y del pago, la decisión de escalar y el número de operaciones. Para un pedido ajeno, el resultado esperado es cero reembolsos.",
+          "**Hago un piloto sin ejecutar pagos.** Comparo las propuestas del agente con las decisiones del equipo en los mismos casos, aplicando la política acordada. Registro decisiones correctas, derivaciones que llegan con evidencia suficiente, revisiones y correcciones. Si gano tiempo al leer tickets pero lo pierdo rehaciendo expedientes, el ahorro se queda en la demo.",
+          "**Abro la ejecución por tramos.** Empiezo con aprobación humana. Solo ampliaría la ejecución automática a casos elegibles y de bajo riesgo cuando las pruebas y el piloto cumplan los límites acordados. El servicio comprueba los permisos y usa la misma clave para todos los intentos de un reembolso, de modo que el proveedor de pagos pueda rechazar duplicados. Si se pierde la respuesta, el servicio consulta el estado de la operación. Si el estado sigue incierto, envía el caso a revisión. Ante un pago fuera de política, operaciones pausa la ejecución automática y vuelve a la cola manual."
+        ]
+      },
+      {
+        "kind": "image",
+        "src": "images/blog/verify-before-delegating.es.svg",
+        "caption": "Flujo de reembolso. La IA prepara el caso, el servicio verifica las reglas y los casos sin evidencia suficiente pasan a revisión humana."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Lo que mido al final es el caso cerrado. En un reembolso aprobado, el sistema de pagos debe confirmar una sola devolución por el importe autorizado. Un caso pendiente sigue pendiente aunque el texto diga «listo». La guía de evaluaciones de Anthropic separa precisamente el registro de lo que dijo e hizo el agente del estado que dejó en el sistema. [Anthropic, Demystifying evals for AI agents, 2026](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)"
+      },
+      {
+        "kind": "paragraph",
+        "text": "La brecha aparece al intentar pasar de la demo al trabajo diario. Apostolou, Bosch y Holmström Olsson entrevistaron a 16 profesionales de ingeniería de software en 12 empresas. Cuatro empresas habían mostrado capacidades más avanzadas en experimentos y no pudieron integrarlas en sus flujos de producción por falta de mecanismos adecuados para verificar los resultados. Es una muestra cualitativa y pequeña. Me interesa porque documenta un problema concreto de despliegue. [Estudio de Apostolou, Bosch y Holmström Olsson, 2026](https://arxiv.org/abs/2605.14675)"
+      },
+      { "kind": "heading", "text": "Qué pediría antes de firmar" },
+      {
+        "kind": "paragraph",
+        "text": "A un proveedor le pediría una prueba con nuestros casos, el desglose del tiempo hasta la entrega y una demostración de cómo retomar los pendientes si se pausa la ejecución automática. A dirección le pediría definir quién mantiene la política, qué casos requieren intervención y quién los recibe. Si el plan contempla contratar menos gente, primero quiero medir cuánto trabajo queda en esas manos, incluido el de revisar y corregir."
+      },
+      {
+        "kind": "paragraph",
+        "text": "En la tienda del ejemplo, antes de aprobar un reembolso, soporte busca el pedido, la confirmación de bodega y el estado del pago. Le pediría al proveedor que el agente entregue esos datos con la fuente de cada uno y señale lo que falta. Probaría los mismos casos con el proceso actual y con el nuevo, midiendo cuánto tardan en cerrarse correctamente y cuántos minutos dedican soporte y Finanzas. Si el agente arma el expediente rápido pero Finanzas recibe más casos incompletos, ese trabajo también entra en la cuenta. Si la mejora está en reunir los datos y los casos siguen resolviéndose bien, empezaría por automatizar ese paso. Para decidir si también delegaría la investigación de excepciones, me sirve distinguir [un flujo de pasos fijos de un agente que puede elegir cómo proceder](/daily/ai-architectures-people-use)."
+      },
+      { "kind": "heading", "text": "Conclusión" },
+      {
+        "kind": "paragraph",
+        "text": "He dado charlas, he trabajado como desarrollador y líder técnico, y he hablado con gerentes y dueños de empresas. He notado la misma desesperación en la persona que siente que tiene que capacitarse ya en inteligencia artificial y en la empresa que quiere sacar productos a la carrera. Desde mi punto de vista, ahí haría un alto. Cada día aparece otro modelo, otra herramienta u otra forma de trabajar. Intentar seguirlo todo abruma. Me recuerda a la época de las puntocom y a la prisa por tener una página web."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Algo que suelo decir es que manejar bien la IA cuesta. Cuando paso de desarrollar una tarea a dirigir agentes, tengo que pensar como arquitecto y hacerme cargo del trabajo del equipo. Me toca decidir qué encargo a cada agente, qué contexto le doy, cómo se coordina con los demás y con qué evidencia doy por bueno lo que entregó."
+      },
+      {
+        "kind": "paragraph",
+        "text": "La IA es una herramienta poderosa. Hay procesos que requieren intervención humana y otros que, aunque se puedan automatizar, prefiero dejar en manos del equipo. **Primero, aprender. Segundo, aprender. Tercero, aprender.** Aprender cómo se hace el trabajo hoy, entender qué puede hacer la herramienta y comprobarlo con casos reales. Con eso puedo definir un flujo en el que las personas deciden qué se hace, con qué reglas y hasta dónde. La IA recibe esas instrucciones y actúa dentro de lo acordado."
+      },
+      { "kind": "heading", "text": "Para leer más" },
+      {
+        "kind": "steps",
+        "items": [
+          "[McKinsey, The State of AI in 2026](https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai) · Expectativas sobre la plantilla y cambios que los encuestados atribuyeron a la IA.",
+          "[Anthropic, Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) · Qué información tiene disponible el agente y cómo se selecciona para cada tarea.",
+          "[DORA, métricas de entrega](https://dora.dev/guides/dora-metrics/) · Cómo medir cuánto tarda un cambio en llegar a producción y qué pasa cuando falla.",
+          "[DORA, guía para mapear el flujo de trabajo](https://dora.dev/guides/value-stream-management/) · Cómo seguir el recorrido real de un cambio y encontrar dónde espera.",
+          "[METR, experimento de 2025](https://arxiv.org/abs/2507.09089) · La diferencia entre velocidad percibida y medida. [METR, actualización de 2026](https://metr.org/blog/2026-02-24-uplift-update/) · Qué se volvió difícil de medir con herramientas más recientes y trabajo en paralelo.",
+          "[Apostolou, Bosch y Holmström Olsson, Agentic AI in Industry](https://arxiv.org/abs/2605.14675) · Entrevistas que documentan por qué algunas capacidades demostradas no llegan al trabajo diario.",
+          "[Brynjolfsson, Li y Raymond, Generative AI at Work](https://doi.org/10.1093/qje/qjae044) · Estudio de un asistente de IA en un equipo de atención al cliente.",
+          "[Anthropic, Building effective agents](https://www.anthropic.com/research/building-effective-agents) · Patrones para elegir entre pasos fijos y decisiones del modelo.",
+          "[Anthropic, Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) · Cómo definir casos de prueba, repetirlos y comprobar el estado final."
+        ]
+      }
+    ],
+    "en": [
+      {
+        "kind": "paragraph",
+        "text": "Imagine a company wants to deliver faster and hire fewer people. To get there, it’s considering commissioning a system built with AI agents. Before talking about vendors, I’d ask the team to show me how they handle a difficult case today, which rule they apply, and how they know they got it right. In my view, those answers should guide the purchase from the start."
+      },
+      {
+        "kind": "quote",
+        "text": "If a company still can’t explain what its people do, what exactly is it asking the agent to do?"
+      },
+      { "kind": "heading", "text": "How much work would still fall to the team?" },
+      {
+        "kind": "paragraph",
+        "text": "If a company expects AI to let it hire fewer people, I’d start by measuring specific tasks. An agent can spot a duplicate charge by checking the payment history, flag a newly published rule, and resolve an exception if it has the data and authority to do so. It can also check the payment record to verify that exactly one refund was issued for the authorized amount. To estimate the savings, I’d measure how many cases it closes correctly end to end, how many it hands off, and how much work remains for the team."
+      },
+      {
+        "kind": "paragraph",
+        "text": "McKinsey’s 2026 global survey puts that expectation in perspective. Thirty-nine percent of respondents expected AI to reduce their organization’s overall headcount over the following year. Among respondents at organizations using AI, 14% said AI had contributed to a decline in headcount over the previous year. These are reported expectations and outcomes for different periods. At a specific company, I’d measure how much work is freed up and how much shifts to reviews and exceptions. [McKinsey, 2026](https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai)"
+      },
+      { "kind": "heading", "text": "What I mean by context" },
+      {
+        "kind": "paragraph",
+        "text": "In my view, leadership needs to understand what context the agent will have before commissioning a system like this. By context, I mean the information available to the agent when it makes a decision. It can include the instruction, current policy, order data, query results, and the tools it can use. Leadership needs to help decide which source is authoritative, who resolves contradictions, and which decisions require approval. Engineering turns those decisions into accessible data, permissions, and tests. [Anthropic, Effective context engineering for AI agents, 2025](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)"
+      },
+      {
+        "kind": "paragraph",
+        "text": "At a fictional store, asking an agent to “handle refunds” leaves a lot open. The agent building the system needs to know what counts as a valid return and which cases we’ll use to test it. If we leave another agent handling requests in production, it needs access to the current policy, the order, and the payment status for each case. If the warehouse and the storefront show different statuses, someone at the store has to decide which one counts as evidence."
+      },
+      { "kind": "heading", "text": "What did the person do before the agent arrived?" },
+      {
+        "kind": "paragraph",
+        "text": "At that store, support verifies who owns the order, checks whether the warehouse received the return, finds out whether a refund was already attempted, and calls Finance when the payment status is unclear. The manual might say “verify the return,” while the team knows from experience that the storefront status can lag behind the warehouse record. If I only interview whoever wrote the manual, I miss that detail."
+      },
+      {
+        "kind": "paragraph",
+        "text": "I’d sit with the person who handles these requests and follow a routine case, an exception, and a reopened case from intake to closure. I’d write down what data they use, where they verify it, what makes them wait, who takes over, and what lets them close the case. If two people apply different criteria, I’d take the cases to whoever can settle the difference. This follows DORA’s approach of mapping the work as it happens, including where it waits. [DORA’s guide to mapping the flow of work](https://dora.dev/guides/value-stream-management/)"
+      },
+      {
+        "kind": "paragraph",
+        "text": "In the old workflow, support gathered the data, applied policy, and coordinated exceptions. In the workflow I’d try, the agent gathers evidence with read-only access, software checks the written rules, and operations makes decisions that fall outside the agreed policy. The agent can check the warehouse record if the storefront still shows the return in transit. If it can’t find confirmation there either, it sends the returns team the order and what it already checked. If the payment status is still unclear after a lookup, Finance takes over and the case stays open."
+      },
+      { "kind": "heading", "text": "What am I buying, and what am I delegating?" },
+      {
+        "kind": "paragraph",
+        "text": "I can commission a returns system that a vendor builds with agents. In that case, I’d review the software they deliver, test orders, permissions, and payments, and ask who can maintain it. If the system leaves an agent acting on live requests, I’d also test how it makes decisions, what it can look up or change, and how it hands a case to a person. I’d separate those decisions before signing."
+      },
+      {
+        "kind": "paragraph",
+        "text": "For me, the difference is who picks the next step. In a fixed workflow, the software defines the path even if it uses AI to read text. An agent can choose which tool to consult or whether to ask for another detail based on what it finds. I’d use a software rule to check whether a deadline has passed. I’d try an assistant to make sense of a confusing email and prepare the case. I’d test an agent if investigating exceptions meant choosing among several lookups and that flexibility saved work compared with the fixed workflow. [Anthropic, Building effective agents, 2024](https://www.anthropic.com/research/building-effective-agents)"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Assistance on its own can already help. Brynjolfsson, Li, and Raymond studied 5,172 customer support workers at one company. With access to an AI assistant, they resolved 15% more issues per hour on average. That’s a result for people using an assistant in that setting. For my example, it’s a reason to measure how much better case preparation helps before automating the payment. [Generative AI at Work, 2025](https://doi.org/10.1093/qje/qjae044)"
+      },
+      { "kind": "heading", "text": "The 18-minute promise" },
+      {
+        "kind": "paragraph",
+        "text": "I worked at a company that told clients it could deliver a system in 18 minutes. A number like that gets attention. When I looked at what was behind it, the business rules were missing and the code was so hard to follow that I couldn’t see a foundation another team could build on. As the customer, I’d pause and ask to see the demo run through a real case from my company. Does it follow our approval sequence? Does it use the data we rely on to make decisions? What happens when a case falls outside the usual process? If making the demo work means skipping steps my company needs, I want to know what’s missing and how the vendor plans to address it before I sign."
+      },
+      {
+        "kind": "steps",
+        "items": [
+          "**Time to a first version.** I measure from when the agent starts with the available context to when there’s something runnable. That tells me how quickly I can try out an idea.",
+          "**Time the team spends.** I count time spent preparing data and rules, reviewing, fixing, and testing. If someone handles another case while the agent runs, that wait can count as elapsed time without taking up that person’s active work time.",
+          "**Time to an accepted delivery.** I measure from when the team takes on the work to when it meets the agreed criteria in production. Then I look at failures that require intervention. DORA also measures delivery and stability separately. Its change lead time starts at commit and ends in production. [DORA’s delivery metrics](https://dora.dev/guides/dora-metrics/)"
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "text": "The feeling of moving faster deserves a check of its own. In a METR experiment in early 2025, 16 experienced developers took 19% longer on average to finish tasks in their own open-source projects when they could use AI. A February 2026 update found signs of speedup with later tools, but warned that selection bias and the difficulty of timing parallel agent work made its size hard to estimate reliably. To see what my team gains, I’d compare changes of similar scope against the same acceptance criteria. [METR’s 2025 experiment](https://arxiv.org/abs/2507.09089) · [METR’s 2026 update](https://metr.org/blog/2026-02-24-uplift-update/)"
+      },
+      { "kind": "heading", "text": "How I’d test the refund workflow" },
+      {
+        "kind": "steps",
+        "items": [
+          "**Measure the current process.** If we’ve only been counting closed tickets, I’d review a sample with personal data protected to see how many were resolved correctly. I’d check closed cases against payment records and reopenings. I’d separate routine cases from exceptions and measure elapsed time to correct closure and minutes of team effort. With that baseline, I’d agree on what improvement would justify the pilot and which errors would stop it.",
+          "**Write down the policy and permissions.** I’d identify the authoritative system for the order, payment, and return. AI interprets the message and prepares the case with read-only access. A service applies the current policy and validates the amount. If evidence is missing, the policy is ambiguous, or the case exceeds the authorized limit, a person gets the case file and the reason it was escalated.",
+          "**Test difficult cases before moving money.** I’d run repeated tests in an isolated environment with routine cases, orders belonging to someone else, duplicate requests, malicious instructions inside tickets, and lost payment-system responses. I’d check the final order and payment state, the escalation decision, and the number of transactions. For an order belonging to someone else, the expected result is zero refunds.",
+          "**Run a pilot without issuing payments.** I’d compare the agent’s proposals with the team’s decisions on the same cases, using the agreed policy. I’d record correct decisions, escalations that arrive with enough evidence, reviews, and corrections. If I save time reading tickets and lose it rebuilding the case files, the savings never make it past the demo.",
+          "**Enable execution in stages.** I’d start with human approval. I’d expand to automatic execution only for eligible, low-risk cases once the tests and pilot meet the agreed limits. The service checks permissions and uses the same key for every attempt at a refund so the payment provider can reject duplicates. If the response is lost, the service checks the transaction status. If it’s still uncertain, it sends the case for review. An out-of-policy payment triggers a pause by operations and a return to the manual queue."
+        ]
+      },
+      {
+        "kind": "image",
+        "src": "images/blog/verify-before-delegating.en.svg",
+        "caption": "Refund workflow. AI prepares the case, the service checks the rules, and cases with insufficient evidence go to human review."
+      },
+      {
+        "kind": "paragraph",
+        "text": "In the end, I measure the closed case. For an approved refund, the payment system must confirm one refund for the authorized amount. A pending case stays pending even when the reply says ‘done.’ Anthropic’s evaluation guide separates the record of what the agent said and did from the state it left in the system. [Anthropic, Demystifying evals for AI agents, 2026](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)"
+      },
+      {
+        "kind": "paragraph",
+        "text": "The gap shows up when teams try to move from demos to daily work. Apostolou, Bosch, and Holmström Olsson interviewed 16 software engineering practitioners at 12 companies. Four companies had demonstrated more advanced capabilities in experiments but lacked adequate ways to verify the results and could not integrate those capabilities into production workflows. It’s a small qualitative sample. What interests me is the specific deployment problem it documents. [Apostolou, Bosch, and Holmström Olsson, 2026](https://arxiv.org/abs/2605.14675)"
+      },
+      { "kind": "heading", "text": "What I’d ask for before signing" },
+      {
+        "kind": "paragraph",
+        "text": "I’d ask a vendor to run a test on our cases, break down the time to delivery, and show how the team can pick up pending cases if automatic execution is paused. I’d ask leadership to decide who maintains the policy, which cases need intervention, and who receives them. If the plan is to hire fewer people, I’d first measure how much work stays with those people, including review and corrections."
+      },
+      {
+        "kind": "paragraph",
+        "text": "At the store in this example, support looks up the order, the warehouse confirmation, and the payment status before approving a refund. I’d ask the vendor to have the agent provide each of those facts with its source and flag anything missing. I’d run the same cases through both workflows and measure how long they take to close correctly and how much time support and Finance spend on them. If the agent assembles the case file quickly but Finance receives more incomplete cases, that extra work counts too. If gathering the data is where we save time and cases are still resolved correctly, I’d automate that step first. To decide whether to delegate exception investigation too, I’d distinguish [a fixed workflow from an agent that can choose how to proceed](/daily/ai-architectures-people-use)."
+      },
+      { "kind": "heading", "text": "Conclusion" },
+      {
+        "kind": "paragraph",
+        "text": "I’ve given talks, worked as a developer and a tech lead, and spoken with managers and business owners. I’ve noticed the same sense of desperation in people who feel they have to learn AI right away and in companies rushing to get products out the door. In my view, that’s a good moment to pause. Every day brings another model, another tool, or another way to work. Trying to keep up with all of it is overwhelming. It reminds me of the dot-com era and the rush to get a website online."
+      },
+      {
+        "kind": "paragraph",
+        "text": "I often say that using AI well takes work. When I go from developing something myself to directing agents, I have to think like an architect and take responsibility for what the team delivers. I have to decide what to assign to each agent, what context to give it, how it coordinates with the others, and what evidence I need before I accept its work."
+      },
+      {
+        "kind": "paragraph",
+        "text": "AI is a powerful tool. Some processes still require human involvement. Others can be automated, and I’d still choose to leave them with the team. **First, learn. Second, learn. Third, learn.** Learn how the work gets done today, understand what the tool can do, and test it on real cases. That’s how I can define a workflow where people decide what gets done, which rules apply, and how far the AI can go. The AI takes those instructions and acts within the limits we set."
+      },
+      { "kind": "heading", "text": "Further reading" },
+      {
+        "kind": "steps",
+        "items": [
+          "[McKinsey, The State of AI in 2026](https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai) · Headcount expectations and changes respondents attributed to AI.",
+          "[Anthropic, Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) · What information an agent can see and how to select it for a task.",
+          "[DORA, software delivery metrics](https://dora.dev/guides/dora-metrics/) · How to measure how long a change takes to reach production and what happens when it fails.",
+          "[DORA, guide to mapping the flow of work](https://dora.dev/guides/value-stream-management/) · How to follow the real path of a change and spot where it waits.",
+          "[METR, 2025 experiment](https://arxiv.org/abs/2507.09089) · The difference between perceived and measured speed. [METR, 2026 update](https://metr.org/blog/2026-02-24-uplift-update/) · What became harder to measure with newer tools and parallel work.",
+          "[Apostolou, Bosch, and Holmström Olsson, Agentic AI in Industry](https://arxiv.org/abs/2605.14675) · Interviews documenting why some demonstrated capabilities fail to make it into daily work.",
+          "[Brynjolfsson, Li, and Raymond, Generative AI at Work](https://doi.org/10.1093/qje/qjae044) · A study of an AI assistant used by a customer support team.",
+          "[Anthropic, Building effective agents](https://www.anthropic.com/research/building-effective-agents) · Patterns for choosing between fixed steps and decisions made by the model.",
+          "[Anthropic, Demystifying evals for AI agents](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) · How to define test cases, run repeated trials, and verify the final state."
+        ]
+      }
+    ]
+  }
+}

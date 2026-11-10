@@ -1,5 +1,18 @@
 [
   {
+    "slug": "before-you-buy-an-ai-agent",
+    "date": "2026-11-10",
+    "title": {
+      "es": "¿Quién le explica el trabajo al agente de IA?",
+      "en": "Who explains the job to the AI agent?"
+    },
+    "summary": {
+      "es": "Mi punto de vista sobre la prisa por adoptar IA y contratar menos gente. Qué tendría que saber un agente sobre el trabajo del equipo y cómo comprobaría si realmente ahorra tiempo.",
+      "en": "My take on the rush to adopt AI and hire fewer people. What an agent would need to know about the team’s work and how I’d check whether it actually saves time."
+    },
+    "tags": ["ia", "agentes", "empresas", "automatización", "evaluación"]
+  },
+  {
     "slug": "spend-fewer-tokens-with-a-model-team",
     "date": "2026-11-05",
     "title": {

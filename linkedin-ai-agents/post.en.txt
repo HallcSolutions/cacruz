@@ -1,0 +1,18 @@
+“A system in 18 minutes.”
+
+I worked at a company that made that promise. The number got attention. When I looked at the code, the business rules were missing, and it was hard to see a foundation another team could maintain.
+
+If I were offered a system built with agents today, I’d ask to test it on a real case from my company. What data does it use to decide? What happens when it hits an exception? Where can I verify the outcome?
+
+In talks and conversations with managers and business owners, I’ve noticed the same urgency in people who feel they have to learn AI right away and companies rushing to ship products. It reminds me of the dot-com era. I’d pause there.
+
+First, learn. Second, learn. Third, learn.
+
+Directing agents means thinking like an architect. I have to divide up the work, give each agent context, and decide how to verify what it delivers. People decide what to delegate and where to set the limits. AI works within those limits.
+
+In the article, I use a refund workflow to show how I’d put this to the test.
+https://cacruz.com/daily/before-you-buy-an-ai-agent
+
+What case from your company would you give an agent before letting it act on its own?
+
+#ArtificialIntelligence #AIAgents #SoftwareEngineering #Automation #TechnicalLeadership

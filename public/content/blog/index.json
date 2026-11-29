@@ -1,5 +1,25 @@
 [
   {
+    "slug": "from-user-story-to-verified-code",
+    "date": "2026-11-29",
+    "title": {
+      "es": "Qué cambia cuando paso de pedir código en un chat a coordinar agentes",
+      "en": "What changes when I go from asking for code in a chat to coordinating agents"
+    },
+    "summary": {
+      "es": "Del encargo del visitante al código del formulario «Escríbeme». Explico cómo coordinaría a desarrollo, seguridad y revisión, y uso una eval de Chalc para mostrar por qué dos entregas con pruebas en verde merecen puntuaciones distintas.",
+      "en": "From a visitor’s request to the code behind my contact form. I explain how I’d coordinate development, security and review, and use a Chalc eval to show why two changes with passing tests earn different scores."
+    },
+    "tags": [
+      "ia",
+      "agentes",
+      "orquestación",
+      "ciberseguridad",
+    "chalc",
+    "evals"
+    ]
+  },
+  {
     "slug": "before-you-buy-an-ai-agent",
     "date": "2026-11-10",
     "title": {

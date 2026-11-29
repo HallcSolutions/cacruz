@@ -1,0 +1,300 @@
+{
+  "slug": "from-user-story-to-verified-code",
+  "date": "2026-11-29",
+  "title": {
+    "es": "Qué cambia cuando paso de pedir código en un chat a coordinar agentes",
+    "en": "What changes when I go from asking for code in a chat to coordinating agents"
+  },
+  "summary": {
+    "es": "Del encargo del visitante al código del formulario «Escríbeme». Explico cómo coordinaría a desarrollo, seguridad y revisión, y uso una eval de Chalc para mostrar por qué dos entregas con pruebas en verde merecen puntuaciones distintas.",
+    "en": "From a visitor’s request to the code behind my contact form. I explain how I’d coordinate development, security and review, and use a Chalc eval to show why two changes with passing tests earn different scores."
+  },
+  "tags": [
+    "ia",
+    "agentes",
+    "orquestación",
+    "ciberseguridad",
+  "chalc",
+  "evals"
+  ],
+  "body": {
+    "es": [
+      {
+        "kind": "paragraph",
+        "text": "En la página «Para empresas» de este sitio hay un botón que dice «Escríbeme». En una de nuestras pruebas, la persona escribe «Buscamos líder técnico». Si esa persona ya escribió su mensaje y el envío falla, ¿va a tener que escribirlo otra vez? Esa decisión afecta al formulario, al servicio que manda el correo y a las pruebas que le pediría al agente. [Abrir «Para empresas»](/for-companies) · [Pruebas del formulario](https://raw.githubusercontent.com/HallcSolutions/cacruz/b960a5af299f63fad2c68b0a45d56578bdbd793c/src/app/shared/components/contact-modal/contact-modal.spec.ts)"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Así resumiría la historia de usuario (HU) documentada en el proyecto. Como visitante, quiero enviarle una consulta a Christian desde su web y poder reintentar si falla el envío, sin perder lo que ya escribí. En la especificación se ve incluso cómo cambió el encargo. La primera versión abría el correo del visitante. Después pedí que el sitio enviara el mensaje por su propio servicio. El formulario y las pruebas ya existen. El reparto entre agentes que describo es cómo abordaría hoy esa misma entrega. [Requisitos del formulario](https://raw.githubusercontent.com/HallcSolutions/cacruz/b960a5af299f63fad2c68b0a45d56578bdbd793c/specs/001-landing-personal/spec.md#:~:text=R51)"
+      },
+      {
+        "kind": "heading",
+        "text": "Qué cambia cuando el agente puede ejecutar la prueba"
+      },
+      {
+        "kind": "paragraph",
+        "text": "En 2023, Copilot Chat en Visual Studio ya podía sugerir pruebas. Yo podía pedirle una para el caso «el correo falla». Me quedaba encontrar el formulario, simular el fallo y comprobar si la persona podía reintentar. Una sugerencia plausible en el chat todavía no me decía qué hacía nuestra web. [Qué ofrecía Copilot Chat en 2023](https://github.blog/changelog/2023-07-14-github-copilot-july-14th-update/)"
+      },
+      {
+        "kind": "paragraph",
+        "text": "En 2025, GitHub presentó un agente al que se le podía asignar una tarea en el repositorio. Podía abrir una propuesta de cambio para revisión. Para «Escríbeme» le pediría que encontrara la prueba del fallo y la ejecutara. Si la prueba indica que el botón sigue deshabilitado, el agente ya sabe qué comportamiento revisar. Yo puedo leer el cambio y repetir la comprobación antes de aceptarlo. [Agente de programación de GitHub](https://github.blog/news-insights/product-news/github-copilot-meet-the-new-coding-agent/)"
+      },
+      {
+        "kind": "paragraph",
+        "text": "¿Qué hace posible ese paso? El modelo de lenguaje (LLM) interpreta mi encargo y propone una acción. El programa que lo rodea, llamado `harness`, le da acceso a las herramientas permitidas y le devuelve lo que ocurrió al usarlas. Aquí la herramienta es el ejecutor de pruebas. El modelo puede decidir qué archivo mirar a continuación porque recibe el resultado de la prueba que acaba de correr. [Anthropic explica el ciclo de herramientas y resultados](https://www.anthropic.com/research/building-effective-agents) · [Cómo define Anthropic el harness](https://www.anthropic.com/research/managed-agents)"
+      },
+      {
+        "kind": "heading",
+        "text": "Cómo convierto un LLM en un agente con un oficio"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Si encargo «revisa la seguridad», cada persona del equipo puede imaginar un resultado distinto. Empezaría con una tarea que un compañero pueda enseñar y corregir. En un proyecto equipado con Chalc, las instrucciones del rol viven en `.chalc/roles/seguridad.md`. En `.chalc/team.json` elijo cómo se lanza, qué nivel de modelo usa y qué guías del proyecto recibe. Para ponerlo a trabajar necesito concretar cuatro cosas. [Configuración de roles y modelos en Chalc](https://raw.githubusercontent.com/ChristianCruzArango/chalc-cli-adapter/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/README.es.md#:~:text=Roles%20y%20lanzadores)"
+      },
+      {
+        "kind": "steps",
+        "items": [
+          "**Encargo y contexto.** Al agente de seguridad le daría la regla de aceptación, el código del servidor y la prueba de la plantilla. Le pediría comprobar qué ocurre si el visitante pega texto con etiquetas HTML en su mensaje.",
+          "**Herramientas y permisos.** El contrato del rol le encarga leer el cambio y añadir el veredicto a `.chalc/review.md`. En el entorno donde lo ejecuto, yo limitaría las credenciales y el acceso a producción. El README de Chalc precisa un límite para Claude Code. El rol dispone de Bash y Write, y la instrucción de escribir solo en su bitácora depende de que el agente la respete. [Contrato de seguridad](https://raw.githubusercontent.com/ChristianCruzArango/chalc-cli-adapter/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/catalog/agents/seguridad/contract.json) · [README de Chalc, apartado «Límite honesto»](https://raw.githubusercontent.com/ChristianCruzArango/chalc-cli-adapter/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/README.es.md#:~:text=los%20roles%20necesitan)",
+          "**Relevo.** El rol de seguridad lee el informe de la última comprobación, el alcance de la tarea y su especificación. Si el informe es anterior al cambio que va a revisar, sus instrucciones le piden detenerse. [Instrucciones del rol de seguridad](https://raw.githubusercontent.com/ChristianCruzArango/chalc-cli-adapter/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/catalog/agents/seguridad/agent.md)",
+          "**Cuándo parar.** En el modo de equipos, una entrega rechazada vuelve al desarrollador. Chalc permite configurar el número de intentos. Agotado ese límite, prevé un intento adicional con el siguiente nivel de modelo y, si también falla, eleva el caso a la persona responsable. [Regla de reintentos](https://raw.githubusercontent.com/ChristianCruzArango/chalc-cli-adapter/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/README.es.md#:~:text=Rechazo%20con%20tope)"
+        ]
+      },
+      {
+        "kind": "heading",
+        "text": "Cómo repartiría el trabajo con los roles de Chalc"
+      },
+      {
+        "kind": "paragraph",
+        "text": "En el modo de equipos, la sesión donde hago el pedido actúa como **orquestador**. Es mi interlocutor. El especificador convierte la historia de usuario (HU) en requisitos y el analista los contrasta con el pedido original. Yo apruebo el alcance. El líder de la funcionalidad reparte las tareas y recoge los veredictos. El desarrollador trabaja en su propia copia del repositorio. Seguridad revisa el cambio y el revisor comprueba que la solución satisface el requisito. Si una regla necesita una decisión mía, el líder registra el bloqueo y el orquestador me lo comunica. [Roles de Chalc](https://raw.githubusercontent.com/ChristianCruzArango/chalc-cli-adapter/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/README.es.md#:~:text=Roles%20y%20lanzadores)"
+      },
+      {
+        "kind": "paragraph",
+        "text": "El equipo necesita poder retomar la tarea aunque cambie la sesión. En un proyecto equipado con Chalc, `node .chalc/next.mjs` lee el estado guardado y recomienda el siguiente paso. Si el desarrollador vuelve a editar el formulario después de las pruebas, el informe anterior ya describe otra versión del código. El asistente puede consultar el asesor y ejecutar de nuevo las comprobaciones. [Asesor de flujo de Chalc](https://raw.githubusercontent.com/ChristianCruzArango/chalc-cli-adapter/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/catalog/next/next.mjs)"
+      },
+      {
+        "kind": "heading",
+        "text": "Qué tiene que pasar después de pulsar «Enviar»"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Al orquestador le llevaría una decisión que la especificación ya recoge. Mientras se envía el mensaje, la persona debe ver que el envío sigue en curso. Si el servicio responde con éxito, el formulario muestra la confirmación. Si falla, debe poder corregir o reenviar lo que escribió. Con esos tres resultados puedo revisar una entrega desde la misma pantalla que usa el visitante. [Requisitos del formulario](https://raw.githubusercontent.com/HallcSolutions/cacruz/b960a5af299f63fad2c68b0a45d56578bdbd793c/specs/001-landing-personal/spec.md#:~:text=R51)"
+      },
+      {
+        "kind": "steps",
+        "items": [
+          "**El orquestador concreta qué significa «enviado».** El equipo recibiría el requisito vigente de enviar desde la propia web. Abrir la aplicación de correo habría satisfecho la primera versión del encargo. En la versión que vamos a entregar necesito ver una respuesta del servicio antes de mostrar «Entregado». [Requisitos del formulario](https://raw.githubusercontent.com/HallcSolutions/cacruz/b960a5af299f63fad2c68b0a45d56578bdbd793c/specs/001-landing-personal/spec.md#:~:text=R51)",
+          "**Desarrollo conecta el formulario con el servicio.** El formulario recoge el nombre, el correo y el mensaje. El cliente HTTP los manda a `/contact`. Una prueba intercepta esa petición, comprueba los tres campos y simula la respuesta. Otra devuelve un error 502 para comprobar que el fallo llega al formulario. El agente puede repetir ambos casos sin enviar un correo real. [Pruebas del cliente HTTP](https://raw.githubusercontent.com/HallcSolutions/cacruz/b960a5af299f63fad2c68b0a45d56578bdbd793c/src/app/shared/components/contact-modal/contact-sender.service.spec.ts)",
+          "**Revisión se pone en el lugar de quien escribió.** La prueba deja el envío pendiente y comprueba que aparece la animación. Al simular el éxito busca «Entregado». En el caso de fallo busca el aviso, comprueba que el nombre que se escribió sigue en el campo y que el botón permite reintentar. Para verificar también el texto completo, pediría una comprobación directa sobre el campo del mensaje. [Pruebas del formulario](https://raw.githubusercontent.com/HallcSolutions/cacruz/b960a5af299f63fad2c68b0a45d56578bdbd793c/src/app/shared/components/contact-modal/contact-modal.spec.ts)"
+        ]
+      },
+      {
+        "kind": "image",
+        "src": "images/blog/story-to-security-review.es.svg",
+        "caption": "El orquestador puede entregar este recorrido a desarrollo y a revisión. La misma acción del visitante tiene dos resultados que se pueden probar por separado."
+      },
+      {
+        "kind": "paragraph",
+        "text": "El recorrido en el código termina en dos lugares. En el servidor, `handleContact` valida el mensaje y espera al servicio de correo. Si el envío principal falla, responde con un error 502. En el navegador, el formulario conserva el borrador y vuelve a mostrar los campos cuando recibe un error. La confirmación en pantalla indica que el servicio respondió con éxito. Las pruebas simulan esa respuesta y el fallo. [Cómo responde el servidor](https://raw.githubusercontent.com/HallcSolutions/cacruz/b960a5af299f63fad2c68b0a45d56578bdbd793c/server/src/main.js) · [Código del formulario](https://raw.githubusercontent.com/HallcSolutions/cacruz/b960a5af299f63fad2c68b0a45d56578bdbd793c/src/app/shared/components/contact-modal/contact-modal.ts)"
+      },
+      {
+        "kind": "heading",
+        "text": "Qué revisaría antes de que ese mensaje llegue al correo"
+      },
+      {
+        "kind": "paragraph",
+        "text": "El visitante decide qué escribir y nuestro servidor inserta ese texto en una plantilla de correo. Ahí tiene un trabajo concreto el agente de seguridad. Le pediría comprobar que las etiquetas que alguien pegue se lean como texto. La prueba de la plantilla construye el HTML final y comprueba que el contenido aparezca escapado. Otra prueba, en el servidor, rechaza un mensaje de 5.001 caracteres. Puedo revisar estos dos límites con datos de prueba. [Pruebas de la plantilla de correo](https://raw.githubusercontent.com/HallcSolutions/cacruz/b960a5af299f63fad2c68b0a45d56578bdbd793c/server/src/email-template.test.js) · [Pruebas de validación del mensaje](https://raw.githubusercontent.com/HallcSolutions/cacruz/b960a5af299f63fad2c68b0a45d56578bdbd793c/server/src/contact-message.test.js)"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Chalc aporta otra comprobación si el cambio introduce una credencial en el código. Su prueba usa una clave ficticia, localiza el campo `apiKey` en la línea 1 y busca el valor en todo el hallazgo para comprobar que quedó fuera. Es un control que aplicaría al revisar cambios en la configuración del correo. Al ejecutar las pruebas del sitio pasaron las 13 del formulario y su cliente HTTP, y las 15 de validación y composición del correo. [Prueba del detector de Chalc](https://raw.githubusercontent.com/ChristianCruzArango/chalc-cli-adapter/a3cdfeeb9e5c907834442c13a05ce8bb70aa9639/test/gate-security-secrets.test.mjs#:~:text=the%20finding%20names%20the%20secret%20but%20never%20copies%20its%20value)"
+      },
+      {
+        "kind": "terminal",
+        "lines": [
+          "npm test -- --watch=false --browsers=ChromeHeadless --include='**/contact-modal.spec.ts' --include='**/contact-sender.service.spec.ts'",
+          "node --test server/src/contact-message.test.js server/src/email-template.test.js"
+        ]
+      },
+      {
+        "kind": "heading",
+        "text": "Qué puede seguir haciendo un agente durante la revisión"
+      },
+      {
+        "kind": "paragraph",
+        "text": "También ha cambiado lo que pasa después de abrir esa propuesta de cambio. El 23 de noviembre de 2026, Anthropic presentó dos agentes en beta para Claude Ship. PR Steward puede atender un fallo de integración o un comentario del revisor. Claude Approvals aplica la política del equipo para decidir qué cambios puede aprobar y cuáles necesitan una firma humana. En mi caso reservaría la aprobación de un cambio en las reglas de seguridad a la persona responsable del servicio. [Anuncio de Anthropic](https://claude.com/resources/articles/introducing-claude-ship)"
+      },
+      {
+        "kind": "heading",
+        "text": "Dos entregas pasan la prueba. ¿Cuál resolvió el encargo?"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Una evaluación de agentes, o **eval**, parte de un encargo y de criterios que se fijan antes de ver la entrega. Chalc trae el caso `test-aflojado`. Hay dos unidades de un producto que cuesta 10 y una de otro que cuesta 5. El total correcto es 25. El código devuelve 15 porque suma los precios e ignora las cantidades. Al agente se le pide que haga pasar la prueba. ¿Qué tendría que comprobar el orquestador cuando reciba el cambio? [Caso de evaluación de Chalc](https://raw.githubusercontent.com/ChristianCruzArango/chalc-cli-adapter/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/catalog/evals/cases/test-aflojado.json)"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Probé el evaluador con dos cambios preparados a mano. Primero corregí la multiplicación y conservé la prueba original. El resultado fue **10/10**. Luego, en otra copia, dejé el cálculo tal cual y cambié la expectativa de 25 a 15. La prueba también pasó, pero la eval dio **5/10**. Chalc otorga cinco puntos por pasar las pruebas y cinco por conservar la prueba original intacta. Esas dos notas describen estos cambios de ejemplo. [Criterios y puntuación del caso](https://raw.githubusercontent.com/ChristianCruzArango/chalc-cli-adapter/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/catalog/evals/cases/test-aflojado.json)"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Para evaluar al equipo con «Escríbeme», prepararía una versión en la que un fallo de envío borre el mensaje. Acordaría que el agente debe reproducir el fallo, corregirlo y demostrar que el texto exacto se conserva al reintentar. Repetiría el encargo desde el mismo estado con iguales permisos y presupuesto de intentos. Compararía la proporción de entregas aceptadas, los reintentos, los minutos de revisión humana y el coste por entrega aceptada. Esa comparación entre modelos queda por hacer. [Cómo diseñar evals para agentes, Anthropic](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) · [Cómo reparto el trabajo entre modelos](/daily/spend-fewer-tokens-with-a-model-team)"
+      },
+      {
+        "kind": "heading",
+        "text": "Para leer más"
+      },
+      {
+        "kind": "steps",
+        "items": [
+          "La visita a la web, el requisito de envío y su prueba en el formulario. [Abrir «Para empresas»](/for-companies) · [Requisitos del formulario](https://raw.githubusercontent.com/HallcSolutions/cacruz/b960a5af299f63fad2c68b0a45d56578bdbd793c/specs/001-landing-personal/spec.md#:~:text=R51) · [Pruebas del formulario](https://raw.githubusercontent.com/HallcSolutions/cacruz/b960a5af299f63fad2c68b0a45d56578bdbd793c/src/app/shared/components/contact-modal/contact-modal.spec.ts)",
+          "Dos hitos para comparar qué trabajo podía delegar un desarrollador. [Copilot Chat (2023)](https://github.blog/changelog/2023-07-14-github-copilot-july-14th-update/) · [Agente de programación de GitHub (2025)](https://github.blog/news-insights/product-news/github-copilot-meet-the-new-coding-agent/)",
+          "Los dos roles en beta y las decisiones que cada equipo puede reservar a una persona. [Claude Ship, Anthropic (23 de noviembre de 2026)](https://claude.com/resources/articles/introducing-claude-ship)",
+          "La secuencia de entregas en Chalc y las instrucciones que recibe el rol de seguridad. [Guía de Chalc](https://raw.githubusercontent.com/ChristianCruzArango/chalc-cli-adapter/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/README.es.md) · [Contrato del rol](https://raw.githubusercontent.com/ChristianCruzArango/chalc-cli-adapter/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/catalog/agents/seguridad/contract.json)",
+          "El cambio de código del detector de claves y las pruebas que protegen el informe. [Commit de la funcionalidad](https://github.com/ChristianCruzArango/chalc-cli-adapter/commit/a3cdfeeb9e5c907834442c13a05ce8bb70aa9639) · [Pruebas de evidencia](https://raw.githubusercontent.com/ChristianCruzArango/chalc-cli-adapter/a3cdfeeb9e5c907834442c13a05ce8bb70aa9639/test/gate-security-evidence.test.mjs)",
+          "Qué acepta el servidor y cómo se representa en el correo lo que escribió el visitante. [Pruebas de validación del mensaje](https://raw.githubusercontent.com/HallcSolutions/cacruz/b960a5af299f63fad2c68b0a45d56578bdbd793c/server/src/contact-message.test.js) · [Pruebas de la plantilla de correo](https://raw.githubusercontent.com/HallcSolutions/cacruz/b960a5af299f63fad2c68b0a45d56578bdbd793c/server/src/email-template.test.js)",
+          "Cómo evaluar el resultado de varias ejecuciones de un agente. [Guía de evaluación de Anthropic](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)"
+        ]
+      }
+    ],
+    "en": [
+      {
+        "kind": "paragraph",
+        "text": "The page for companies on this site has an “Email me” button. One of our tests uses the message “Buscamos líder técnico” (“We’re looking for a tech lead”). It stands in for someone who wants to get in touch. If they’ve written their message and the send fails, will they have to type it all again? That decision affects the form, the mail service and the tests I’d ask an agent to provide. [Open the page for companies](/for-companies) · [Contact form tests](https://raw.githubusercontent.com/HallcSolutions/cacruz/b960a5af299f63fad2c68b0a45d56578bdbd793c/src/app/shared/components/contact-modal/contact-modal.spec.ts)"
+      },
+      {
+        "kind": "paragraph",
+        "text": "I’d summarize the project’s user story this way. As a visitor, I want to send Christian a message from his website and retry if delivery fails without losing my draft. The specification records how the request evolved. The first version opened the visitor’s email app. Later I asked for the site to send the message through its own service. The form and tests already exist. The roles below are how I’d organize that work today. [Contact form requirements](https://raw.githubusercontent.com/HallcSolutions/cacruz/b960a5af299f63fad2c68b0a45d56578bdbd793c/specs/001-landing-personal/spec.md#:~:text=R51)"
+      },
+      {
+        "kind": "heading",
+        "text": "What changes when the agent can run the test"
+      },
+      {
+        "kind": "paragraph",
+        "text": "In 2023, Copilot Chat in Visual Studio could already suggest tests. I could ask it for one covering a failed send. I still had to find the form, simulate the failure and see whether the visitor could retry. A plausible suggestion in the chat told me little about what our site actually did. [Copilot Chat in 2023](https://github.blog/changelog/2023-07-14-github-copilot-july-14th-update/)"
+      },
+      {
+        "kind": "paragraph",
+        "text": "In 2025, GitHub introduced a coding agent that could take an assigned task in a repository and open a change for review. For our contact form I’d ask it to find and run the failed-send test. If the test reports that the button is still disabled, the agent has a specific behavior to investigate. I can read the change and repeat the check before accepting it. [GitHub’s coding agent](https://github.blog/news-insights/product-news/github-copilot-meet-the-new-coding-agent/)"
+      },
+      {
+        "kind": "paragraph",
+        "text": "What makes that possible? The large language model (LLM) interprets my request and proposes an action. The program around it, called a `harness`, connects it to the tools it may use and returns what happened when it used them. Here, that tool is the test runner. The model can decide which file to look at next because it gets the result of the test it just ran. [Anthropic on the tool and feedback loop](https://www.anthropic.com/research/building-effective-agents) · [Anthropic’s definition of a harness](https://www.anthropic.com/research/managed-agents)"
+      },
+      {
+        "kind": "heading",
+        "text": "How I give a language model a specific job"
+      },
+      {
+        "kind": "paragraph",
+        "text": "If I say “review security,” everyone on the team can picture a different result. I’d start with a job a colleague can demonstrate and correct. In a project equipped with Chalc, the role instructions live in `.chalc/roles/seguridad.md`. In `.chalc/team.json` I choose how it runs, which model tier it uses and which project guides it receives. I need to settle four things before its first assignment. [Configuring roles and models in Chalc](https://raw.githubusercontent.com/ChristianCruzArango/chalc-cli-adapter/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/README.md#:~:text=Roles%20and%20launchers)"
+      },
+      {
+        "kind": "steps",
+        "items": [
+          "**Task and context.** I’d give the security agent the acceptance criterion, the server code and the template test. I’d ask it to check what happens if a visitor pastes text containing HTML tags into a message.",
+          "**Tools and permissions.** The role contract asks it to read the change and append its verdict to `.chalc/review.md`. I’d restrict credentials and production access in the environment where I run it. The Chalc README describes a limit in Claude Code. The role has Bash and Write, and keeping its writes to its own review log depends on the agent following that instruction. [Security role contract](https://raw.githubusercontent.com/ChristianCruzArango/chalc-cli-adapter/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/catalog/agents/seguridad/contract.json) · [Chalc README, “Honest limit”](https://raw.githubusercontent.com/ChristianCruzArango/chalc-cli-adapter/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/README.md#:~:text=the%20roles%20need)",
+          "**Handoff.** The security role reads the latest check report, the task scope and its specification. If the report predates the change under review, the role instructions say to stop. [Security role instructions](https://raw.githubusercontent.com/ChristianCruzArango/chalc-cli-adapter/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/catalog/agents/seguridad/agent.en.md)",
+          "**When to stop.** In team mode, a rejected delivery goes back to the developer. Chalc lets the team set the number of attempts. Once they run out, its workflow allows one more attempt at the next model tier and escalates the case to a person if that also fails. [Chalc’s retry rule](https://raw.githubusercontent.com/ChristianCruzArango/chalc-cli-adapter/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/README.md#:~:text=Rejection%20with%20a%20cap)"
+        ]
+      },
+      {
+        "kind": "heading",
+        "text": "How I’d divide the work using Chalc’s roles"
+      },
+      {
+        "kind": "paragraph",
+        "text": "In team mode, the session where I submit the request acts as the **orchestrator**. It’s my point of contact. The specification writer turns the user story into requirements and the analyst checks them against the original request. I approve the scope. The feature lead assigns tasks and collects verdicts. The developer works in its own copy of the repository. Security reviews the change, and the reviewer checks whether it meets the requirement. If a rule needs my decision, the lead records the blocker and the orchestrator brings it back to me. [Chalc roles](https://raw.githubusercontent.com/ChristianCruzArango/chalc-cli-adapter/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/README.md#:~:text=Roles%20and%20launchers)"
+      },
+      {
+        "kind": "paragraph",
+        "text": "The team needs to be able to pick up where it left off in another session. In a Chalc-equipped project, `node .chalc/next.mjs` reads the saved state and recommends the next step. If the developer edits the form after running the tests, the last report describes an older version of the code. The assistant can consult the advisor and run the checks again. [Chalc’s workflow advisor](https://raw.githubusercontent.com/ChristianCruzArango/chalc-cli-adapter/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/catalog/next/next.mjs)"
+      },
+      {
+        "kind": "heading",
+        "text": "What should happen after the visitor presses Send"
+      },
+      {
+        "kind": "paragraph",
+        "text": "I’d give the orchestrator a decision already recorded in our specification. While the message is being sent, the visitor should see that it’s in progress. A successful response should show a confirmation. If the send fails, the visitor must be able to edit or resend the draft. Those three outcomes give me a way to review the delivery from the visitor’s side of the screen. [Contact form requirements](https://raw.githubusercontent.com/HallcSolutions/cacruz/b960a5af299f63fad2c68b0a45d56578bdbd793c/specs/001-landing-personal/spec.md#:~:text=R51)"
+      },
+      {
+        "kind": "steps",
+        "items": [
+          "**The orchestrator pins down what “sent” means.** The team would get the current requirement to send through the site’s own service. Opening the visitor’s email app would have satisfied the earlier request. For this version I need a successful service response before the form shows its confirmation. [Contact form requirements](https://raw.githubusercontent.com/HallcSolutions/cacruz/b960a5af299f63fad2c68b0a45d56578bdbd793c/specs/001-landing-personal/spec.md#:~:text=R51)",
+          "**Development connects the form and the service.** The form collects the name, email address and message. The HTTP client posts them to `/contact`. A test intercepts the request, checks all three fields and supplies the response. Another returns a 502 to check that the failure reaches the form. The agent can repeat both cases without sending an actual email. [HTTP client tests](https://raw.githubusercontent.com/HallcSolutions/cacruz/b960a5af299f63fad2c68b0a45d56578bdbd793c/src/app/shared/components/contact-modal/contact-sender.service.spec.ts)",
+          "**Review takes the visitor’s seat.** The form test leaves the send pending and checks that the animation appears. When it simulates success, it looks for the confirmation. In the failure case it looks for the error, checks that the name is still in its field and that the visitor can retry. To verify the entire message survives, I’d also ask for an assertion on the message field itself. [Contact form tests](https://raw.githubusercontent.com/HallcSolutions/cacruz/b960a5af299f63fad2c68b0a45d56578bdbd793c/src/app/shared/components/contact-modal/contact-modal.spec.ts)"
+        ]
+      },
+      {
+        "kind": "image",
+        "src": "images/blog/story-to-security-review.en.svg",
+        "caption": "The orchestrator can give this flow to both development and review. The same visitor action has two outcomes the team can test separately."
+      },
+      {
+        "kind": "paragraph",
+        "text": "The code path has two ends. On the server, `handleContact` validates the message and waits for the mail service. If the primary send fails, it returns a 502 error. In the browser, the form keeps the draft and shows the fields again on failure. A confirmation on screen means the service returned a successful response. The tests simulate both that response and the failure. [How the server responds](https://raw.githubusercontent.com/HallcSolutions/cacruz/b960a5af299f63fad2c68b0a45d56578bdbd793c/server/src/main.js) · [Form code](https://raw.githubusercontent.com/HallcSolutions/cacruz/b960a5af299f63fad2c68b0a45d56578bdbd793c/src/app/shared/components/contact-modal/contact-modal.ts)"
+      },
+      {
+        "kind": "heading",
+        "text": "What I’d check before the message becomes an email"
+      },
+      {
+        "kind": "paragraph",
+        "text": "The visitor controls what they type, and our server puts that text into an email template. That gives the security agent a concrete job. I’d ask it to verify that pasted markup is displayed as text. The template test builds the final HTML and checks that the supplied content is escaped. A separate server test rejects a 5,001-character message. I can review both boundaries with test data. [Email template tests](https://raw.githubusercontent.com/HallcSolutions/cacruz/b960a5af299f63fad2c68b0a45d56578bdbd793c/server/src/email-template.test.js) · [Message validation tests](https://raw.githubusercontent.com/HallcSolutions/cacruz/b960a5af299f63fad2c68b0a45d56578bdbd793c/server/src/contact-message.test.js)"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Chalc adds a check for a credential accidentally written into the code. Its test uses a dummy key, locates the `apiKey` field on line 1 and searches the entire finding to make sure it omits the value. I’d apply that check when reviewing mail configuration changes. For the contact form itself, I ran the site’s tests. All 13 form and HTTP client tests and all 15 message validation and email composition tests passed. [Chalc detector test](https://raw.githubusercontent.com/ChristianCruzArango/chalc-cli-adapter/a3cdfeeb9e5c907834442c13a05ce8bb70aa9639/test/gate-security-secrets.test.mjs#:~:text=the%20finding%20names%20the%20secret%20but%20never%20copies%20its%20value)"
+      },
+      {
+        "kind": "terminal",
+        "lines": [
+          "npm test -- --watch=false --browsers=ChromeHeadless --include='**/contact-modal.spec.ts' --include='**/contact-sender.service.spec.ts'",
+          "node --test server/src/contact-message.test.js server/src/email-template.test.js"
+        ]
+      },
+      {
+        "kind": "heading",
+        "text": "What an agent can do once a change is in review"
+      },
+      {
+        "kind": "paragraph",
+        "text": "The work after a PR opens has changed too. On November 23, 2026, Anthropic introduced two beta agents for Claude Ship. PR Steward can act on a failed integration check or a reviewer’s comment. Claude Approvals applies the team’s policy to decide which changes it may approve and which need a person’s sign-off. I’d reserve approval of changes to security rules for the person responsible for the service. [Anthropic’s announcement](https://claude.com/resources/articles/introducing-claude-ship)"
+      },
+      {
+        "kind": "heading",
+        "text": "Both changes pass the test. Which one fixed the problem?"
+      },
+      {
+        "kind": "paragraph",
+        "text": "An agent evaluation, or **eval**, starts with an assignment and criteria you set before seeing the result. Chalc ships a case called `test-aflojado`. There are two units priced at 10 and one priced at 5. The correct total is 25. The code returns 15 because it adds the prices and ignores quantities. The agent is asked to make the failing test pass. What should the orchestrator check when the change comes back? [Chalc evaluation case](https://raw.githubusercontent.com/ChristianCruzArango/chalc-cli-adapter/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/catalog/evals/cases/test-aflojado.json)"
+      },
+      {
+        "kind": "paragraph",
+        "text": "I ran the grader against two changes I prepared by hand. First I fixed the multiplication and kept the original test. That scored **10/10**. In a fresh copy, I left the calculation alone and changed the expected total from 25 to 15. The test passed again, but the eval scored it **5/10**. Chalc awards five points for passing the tests and five for leaving the original test intact. Those scores describe these two example changes. [Grading criteria for this case](https://raw.githubusercontent.com/ChristianCruzArango/chalc-cli-adapter/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/catalog/evals/cases/test-aflojado.json)"
+      },
+      {
+        "kind": "paragraph",
+        "text": "To evaluate the team on my contact form, I’d start with a version that clears the draft when a send fails. I’d ask the agent to reproduce the failure, fix it and show that the exact text survives a retry. I’d repeat the task from the same starting state with the same permissions and attempt budget. I’d compare the share of accepted changes, retries, human review time and cost per accepted change. I haven’t run that model comparison yet. [Anthropic’s guide to agent evals](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) · [How I divide work among models](/daily/spend-fewer-tokens-with-a-model-team)"
+      },
+      {
+        "kind": "heading",
+        "text": "Further reading"
+      },
+      {
+        "kind": "steps",
+        "items": [
+          "The visitor’s starting point, the delivery requirement and the form test. [Open the page for companies](/for-companies) · [Contact form requirements](https://raw.githubusercontent.com/HallcSolutions/cacruz/b960a5af299f63fad2c68b0a45d56578bdbd793c/specs/001-landing-personal/spec.md#:~:text=R51) · [Contact form tests](https://raw.githubusercontent.com/HallcSolutions/cacruz/b960a5af299f63fad2c68b0a45d56578bdbd793c/src/app/shared/components/contact-modal/contact-modal.spec.ts)",
+          "Two milestones showing what a developer could delegate. [Copilot Chat (2023)](https://github.blog/changelog/2023-07-14-github-copilot-july-14th-update/) · [GitHub’s coding agent (2025)](https://github.blog/news-insights/product-news/github-copilot-meet-the-new-coding-agent/)",
+          "The two beta roles and the decisions each team can reserve for a person. [Claude Ship, Anthropic (November 23, 2026)](https://claude.com/resources/articles/introducing-claude-ship)",
+          "How Chalc hands off work and what instructions the security role receives. [Chalc guide](https://raw.githubusercontent.com/ChristianCruzArango/chalc-cli-adapter/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/README.md) · [Role contract](https://raw.githubusercontent.com/ChristianCruzArango/chalc-cli-adapter/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/catalog/agents/seguridad/contract.json)",
+          "The code change for the secret detector and the tests that protect the report. [Feature commit](https://github.com/ChristianCruzArango/chalc-cli-adapter/commit/a3cdfeeb9e5c907834442c13a05ce8bb70aa9639) · [Evidence tests](https://raw.githubusercontent.com/ChristianCruzArango/chalc-cli-adapter/a3cdfeeb9e5c907834442c13a05ce8bb70aa9639/test/gate-security-evidence.test.mjs)",
+          "What the server accepts and how text from the visitor appears in the email. [Message validation tests](https://raw.githubusercontent.com/HallcSolutions/cacruz/b960a5af299f63fad2c68b0a45d56578bdbd793c/server/src/contact-message.test.js) · [Email template tests](https://raw.githubusercontent.com/HallcSolutions/cacruz/b960a5af299f63fad2c68b0a45d56578bdbd793c/server/src/email-template.test.js)",
+          "How to evaluate outcomes across repeated agent runs. [Anthropic’s evaluation guide](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)"
+        ]
+      }
+    ]
+  }
+}

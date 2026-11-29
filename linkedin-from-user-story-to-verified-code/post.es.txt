@@ -1,0 +1,11 @@
+Dos entregas pasan la misma prueba. Una merece 10/10. La otra, 5/10. ¿Cuál aceptarías?
+
+Probé una eval de Chalc con dos cambios que preparé a mano. El cálculo debía dar 25 y devolvía 15. En una copia corregí el código. En la otra cambié el resultado esperado a 15. Las dos terminaron en verde. Solo la primera conservó la prueba original y dio el total correcto.
+
+Eso cambia lo que le pido a un orquestador de agentes. Antes de repartir el trabajo, quiero dejar claro quién aprueba el requisito, quién implementa y qué evidencia necesita quien revisa para aceptar la entrega.
+
+En la nota llevo ese recorrido al formulario «Escríbeme» de mi sitio. Si el envío falla, la persona debería poder reintentar con su mensaje intacto. Ese comportamiento me da un criterio concreto para evaluar el trabajo del equipo.
+
+https://cacruz.com/daily/from-user-story-to-verified-code
+
+#AgentesDeIA #Evals #IngenieríaDeSoftware #OrquestaciónDeAgentes #Chalc

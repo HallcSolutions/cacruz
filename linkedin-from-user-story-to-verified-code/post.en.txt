@@ -1,0 +1,11 @@
+Two changes pass the same test. One earns 10/10. The other earns 5/10. Which would you ship?
+
+I ran a Chalc eval on two changes I prepared by hand. The correct total was 25, but the code returned 15. In one copy I fixed the calculation. In the other I changed the expected result to 15. Both went green. Only the first kept the original test intact and returned the correct total.
+
+That shapes what I ask of an AI orchestrator. Before handing out work, I want to know who approves the requirement, who implements it, and what evidence the reviewer needs to accept the change.
+
+In the article I follow that process through my site’s contact form. If a message fails to send, the visitor should be able to retry with the draft intact. That gives the team a concrete outcome to evaluate.
+
+https://cacruz.com/daily/from-user-story-to-verified-code
+
+#AIAgents #Evals #SoftwareEngineering #AgentOrchestration #Chalc

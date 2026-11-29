@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 450" role="img" aria-labelledby="title desc">
+  <title id="title">Sending an inquiry through “Email me”</title>
+  <desc id="desc">The visitor writes a message. The server validates it and tries to send it. The form confirms success or lets the visitor retry with their draft intact.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#0d0b16"/><stop offset="1" stop-color="#181329"/>
+    </linearGradient>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0 0 7 3.5 0 7Z" fill="#a78bfa"/>
+    </marker>
+    <marker id="return" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+      <path d="M0 0 7 3.5 0 7Z" fill="#fb7185"/>
+    </marker>
+  </defs>
+  <style>
+    text { fill: #ece7fb; font-family: ui-monospace, monospace; }
+    .title { font: 38px Georgia, serif; }
+    .node { font: 27px Georgia, serif; }
+    .label { font-size: 18px; fill: #c5badc; }
+    .flow { stroke-dasharray: 7 6; animation: travel 2s linear infinite; }
+    @keyframes travel { to { stroke-dashoffset: -39; } }
+  </style>
+  <rect width="1000" height="450" rx="18" fill="url(#bg)"/>
+  <text x="70" y="66" class="title">Sending an inquiry through “Email me”</text>
+  <text x="70" y="121" fill="#a78bfa" style="fill:#a78bfa" font-size="22">A company wants to get in touch through the site.</text>
+  <text x="70" y="154" class="label">What does the person who wrote the message see after pressing Send?</text>
+  <g fill="none" stroke="#a78bfa" stroke-width="2.5" marker-end="url(#arrow)">
+    <path class="flow" d="M319 236h49"/><path class="flow" d="M625 236h49"/>
+  </g>
+  <g transform="translate(70 190)">
+    <rect width="248" height="95" rx="14" fill="#211c34" stroke="#5b4d79"/>
+    <text x="124" y="40" text-anchor="middle" class="node">Visitor</text>
+    <text x="124" y="70" text-anchor="middle" class="label">Write and send</text>
+  </g>
+  <g transform="translate(376 190)">
+    <rect width="248" height="95" rx="14" fill="#211c34" stroke="#5b4d79"/>
+    <text x="124" y="40" text-anchor="middle" class="node">Server</text>
+    <text x="124" y="70" text-anchor="middle" class="label">Validate and send</text>
+  </g>
+  <g transform="translate(682 190)">
+    <rect width="248" height="95" rx="14" fill="#211c34" stroke="#5b4d79"/>
+    <text x="124" y="40" text-anchor="middle" class="node">Form</text>
+    <text x="124" y="70" text-anchor="middle" class="label">Read the response</text>
+  </g>
+  <path d="M778 286v47H194v-41" fill="none" stroke="#fb7185" stroke-width="2" marker-end="url(#return)"/>
+  <text x="470" y="365" text-anchor="middle" class="label" style="fill:#ffa2b1">Failure · keep the draft and allow a retry</text>
+  <path d="M846 286v95" fill="none" stroke="#34d399" stroke-width="2"/>
+  <circle cx="846" cy="382" r="5" fill="#34d399"/>
+  <text x="829" y="418" text-anchor="middle" class="label" style="fill:#66e7b6">Success · show receipt</text>
+</svg>

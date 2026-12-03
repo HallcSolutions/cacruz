@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="en" viewBox="0 0 640 574" role="img" aria-labelledby="title description">
+  <title id="title">How each CLI uses the equipped project</title>
+  <desc id="description">Chalc documents the architecture and working method in the project. Its adapter writes the instructions the chosen CLI reads.</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#0d0b16"/>
+      <stop offset="1" stop-color="#181329"/>
+    </linearGradient>
+  </defs>
+  <style>
+    text { font-family: ui-monospace, monospace; fill: #ece7fb; }
+    .title { font: 32px Georgia, serif; }
+    .name { font: bold 25px Georgia, serif; }
+    .cmd { fill: #d7c3ff; font-size: 18px; }
+    .provider, .detail { fill: #c2b5d5; font-size: 17px; }
+    .branch { fill: none; stroke: #7b659b; stroke-width: 2; }
+    .flow { stroke: #bd9bff; stroke-dasharray: 6 44; animation: travel 3s linear infinite; }
+    @keyframes travel { to { stroke-dashoffset: -50; } }
+  </style>
+  <rect width="640" height="574" rx="16" fill="url(#bg)"/>
+  <text x="28" y="46" class="title">How each CLI uses the equipped project</text>
+  <g transform="translate(28 73)">
+    <rect width="584" height="122" rx="10" fill="#271d39" stroke="#a78bfa"/>
+    <text x="17" y="30" class="cmd">$ chalc init angular mesa-de-ayuda</text>
+    <text x="17" y="63" class="name">Files that Chalc prepares</text>
+    <text x="17" y="92" class="detail">docs/architecture.md · specs/</text>
+  </g>
+  <path id="branches" class="branch" d="M47 195V498H72 M47 383H72 M47 268H72"/>
+  <use href="#branches" class="branch flow"/>
+  <g transform="translate(72 221)">
+    <rect width="540" height="94" rx="10" fill="#211a31" stroke="#675782"/>
+    <text x="17" y="31" class="name">Codex CLI</text>
+    <text x="522" y="30" text-anchor="end" class="provider">OpenAI</text>
+    <text x="17" y="57" class="cmd">chalc --target codex</text>
+    <text x="17" y="80" class="detail">Instructions · AGENTS.md</text>
+  </g>
+  <g transform="translate(72 336)">
+    <rect width="540" height="94" rx="10" fill="#211a31" stroke="#675782"/>
+    <text x="17" y="31" class="name">Antigravity CLI (agy)</text>
+    <text x="522" y="30" text-anchor="end" class="provider">Google</text>
+    <text x="17" y="57" class="cmd">chalc --target antigravity</text>
+    <text x="17" y="80" class="detail">Instructions · AGENTS.md</text>
+  </g>
+  <g transform="translate(72 451)">
+    <rect width="540" height="94" rx="10" fill="#211a31" stroke="#675782"/>
+    <text x="17" y="31" class="name">Claude Code</text>
+    <text x="522" y="30" text-anchor="end" class="provider">Anthropic</text>
+    <text x="17" y="57" class="cmd">chalc --target claude</text>
+    <text x="17" y="80" class="detail">Instructions · CLAUDE.md</text>
+  </g>
+</svg>

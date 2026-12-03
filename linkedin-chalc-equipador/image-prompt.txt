@@ -1,0 +1,15 @@
+Herramienta: ImageGen integrada.
+
+ES
+Create a FINISHED Spanish LinkedIn editorial cover (ads-marketing, 4:5 portrait, 1080x1350 composition). It promotes Christian Cruz Arango's technical article about choosing to equip a code repository with Chalc so developers can reuse existing agent CLIs. Design a premium, vividly tactile technology-magazine cover, confident and readable in a phone feed. Warm ivory uncoated paper background, deep dark ink typography, one vivid ultramarine accent. All lettering crisp, typeset deliberately. Use clear generous margins and a strong left edge.
+Upper third: the headline in large bold modern grotesk with tight spacing in two lines; below it a short explanation in medium-weight sans, significantly smaller but mobile-legible.
+Middle: oversize hero still life, an OPEN cobalt-blue anodized aluminum FILE FOLDER in three-quarter isometric perspective. Recognizable tabbed back and folded metal front lip, not a laptop, suitcase, drawer or screen. Emerging from the folder in an orderly stack: an ivory architecture blueprint with beautiful fine module geometry, an instruction sheet and a verification checklist, with diagram symbols but NO lettering on these sheets. Soft shadows, subtle paper fibers, cut edges, dramatically lit like a precious product design object. Print the exact command "chalc init" horizontally in large white monospace on the blue front face, facile to read. Keep ample space between photograph and hero title. At the bottom below the object, place a generous-width single line of supported tool names, clearly readable, above a hairline footer with author credit and domain. No simulated software UI, logos, extra badges, flags, icons, fake text, filler, watermarks or old contact-form imagery. No extra punctuation on the names. Exact visible text only:
+Headline: “¿Para qué crear otra CLI?”
+Supporting sentence: “Con Chalc dejo la arquitectura, las guías y las reglas en el repositorio.”
+Object engraving: “chalc init”
+Tools line: “Codex CLI · Claude Code · Antigravity CLI”
+Footer left “Christian Cruz Arango” and right “cacruz.com”.
+Keep all text high contrast. No typographic quotation marks around the copy. Fill the entire image edge to edge, not a photo of a poster.
+
+EN
+Localize the attached Spanish Chalc LinkedIn cover into English. Precisely match the 4:5 editorial poster, layout, ivory textured paper, type style, huge headline, blue anodized file folder, blueprint and checklists, lighting, footer alignment and spacing. Only change the Spanish headline and explanatory sentence. Exact headline in large black type over two lines: “Why build another CLI?” Exact supporting sentence in smaller black type: “With Chalc, I keep the architecture, guides, and rules in the repository.” Preserve the folder engraving “chalc init”, the tools line “Codex CLI · Claude Code · Antigravity CLI”, byline “Christian Cruz Arango”, and domain “cacruz.com” exactly, with safe margins on all sides. Keep type readable on a phone. Final upload-ready portrait graphic, no new elements, words or quotation marks.

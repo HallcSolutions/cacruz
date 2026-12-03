@@ -1,5 +1,23 @@
 [
   {
+    "slug": "equip-the-repo-before-opening-the-agent",
+    "date": "2026-12-03",
+    "title": {
+      "es": "Por qué preferí equipar mis proyectos a crear otra CLI de agentes",
+      "en": "Why I chose to equip my projects instead of building another agent CLI"
+    },
+    "summary": {
+      "es": "Con Chalc dejo en el repositorio la arquitectura, las guías y la forma de comprobar una entrega. Así puedo trabajar desde Codex CLI, Claude Code o Antigravity CLI (agy) con las herramientas que ya conozco.",
+      "en": "With Chalc I keep the architecture, working guides, and criteria for accepting a change in the repository. That lets me use tools I already know, whether I open Codex CLI, Claude Code, or Antigravity CLI (agy)."
+    },
+    "tags": [
+      "chalc",
+      "agentes",
+      "cli",
+      "angular"
+    ]
+  },
+  {
     "slug": "from-user-story-to-verified-code",
     "date": "2026-11-29",
     "title": {

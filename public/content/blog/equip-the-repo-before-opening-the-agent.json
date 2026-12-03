@@ -1,0 +1,268 @@
+{
+  "slug": "equip-the-repo-before-opening-the-agent",
+  "date": "2026-12-03",
+  "title": {
+    "es": "Por qué preferí equipar mis proyectos a crear otra CLI de agentes",
+    "en": "Why I chose to equip my projects instead of building another agent CLI"
+  },
+  "summary": {
+    "es": "Con Chalc dejo en el repositorio la arquitectura, las guías y la forma de comprobar una entrega. Así puedo trabajar desde Codex CLI, Claude Code o Antigravity CLI (agy) con las herramientas que ya conozco.",
+    "en": "With Chalc I keep the architecture, working guides, and criteria for accepting a change in the repository. That lets me use tools I already know, whether I open Codex CLI, Claude Code, or Antigravity CLI (agy)."
+  },
+  "tags": [
+    "chalc",
+    "agentes",
+    "cli",
+    "angular"
+  ],
+  "body": {
+    "es": [
+      {
+        "kind": "paragraph",
+        "text": "Si hoy abro un proyecto Angular en Codex CLI, Claude Code o Antigravity CLI (`agy`), ya tengo una herramienta capaz de leer el código, editar un componente y ejecutar las pruebas. Lo que ninguna de las tres puede decidir por mí es dónde quiero poner la lógica de negocio, qué debe quedar escrito antes de cambiar una regla de negocio o qué evidencia voy a aceptar en una revisión. Creé **Chalc** para dejar esas respuestas en el proyecto y poder trabajar con la CLI que ya uso. [Repositorio de Chalc](https://github.com/ChristianCruzArango/chalc-cli-adapter)."
+      },
+      {
+        "kind": "heading",
+        "text": "Qué me habría tocado construir en otra CLI"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Una CLI es una interfaz de línea de comandos. Cuando abro el agente en la terminal, detrás trabaja el **harness**. Mantiene la conversación, le da herramientas al modelo y aplica los permisos de la sesión. Si hiciera de mi consola la puerta de entrada al proyecto, tendría que mantener también ese comportamiento. Prefiero aprovechar lo que ya resuelven Codex CLI, Claude Code y `agy` y dedicar ese esfuerzo a las decisiones propias del equipo. [Cómo ejecuta herramientas Codex](https://openai.com/index/unrolling-the-codex-agent-loop/) · [Cómo funciona Claude Code](https://code.claude.com/docs/en/how-claude-code-works)."
+      },
+      {
+        "kind": "paragraph",
+        "text": "A mí me interesaba resolver algo que podía compartir incluso con alguien que usa otra herramienta. Por ejemplo, si acordamos que las pantallas de tickets van en `features/`, quiero poder revisar esa decisión en Git, enseñársela a alguien que entra al equipo y aplicarla al próximo proyecto. Para eso me basta con un programa que prepare los archivos que cada asistente sabe leer. A ese programa lo llamo **equipador**. `chalc init` se ejecuta en la terminal, prepara el repositorio y termina. Después abro mi CLI de siempre."
+      },
+      {
+        "kind": "heading",
+        "text": "Qué deja chalc init en el repositorio"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Pensemos en una mesa de ayuda donde el equipo de soporte registra y resuelve tickets. Para crear la base de esa aplicación en Angular, ejecuto este comando desde la carpeta que va a contener el proyecto."
+      },
+      {
+        "kind": "terminal",
+        "lines": [
+          "chalc init angular mesa-de-ayuda --no-ai"
+        ]
+      },
+      {
+        "kind": "steps",
+        "items": [
+          "**Elijo cómo organizar el proyecto.** Describo la aplicación y elijo la arquitectura del catálogo. Elijo `modular-feature-first` para mantener juntas las pantallas y la lógica de tickets. Con `--no-ai` puedo tomar esa decisión sin consultar un modelo.",
+          "**Chalc crea y documenta la estructura.** Cuando confirmo, ejecuta `ng new`, prepara las carpetas `core`, `shared` y `features` dentro de `src/app` y escribe sus reglas en `docs/architecture.md`. En `specs/` deja la constitución del proyecto y las plantillas para las historias de usuario.",
+          "**Equipa al asistente que elegí.** La regla de Angular selecciona la guía `angular-developer` y el servidor `angular-cli`. La guía explica cómo trabajar con Angular. El servidor le permite al agente consultar la documentación desde la sesión mediante MCP, un protocolo para conectar herramientas. La selección queda en `.chalc.json`. Con `chalc verify` puedo comprobar las carpetas, la documentación y los límites entre módulos. [Regla de Angular en Chalc](https://github.com/ChristianCruzArango/chalc-cli-adapter/blob/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/rules/angular.json) · [Servidor MCP de Angular](https://angular.dev/ai/mcp)."
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "text": "Si ya tengo la aplicación, puedo equiparla desde su carpeta con `chalc --target codex`, `chalc --target claude` o `chalc --target antigravity`. Después abro `codex`, `claude` o `agy` en esa misma carpeta. El catálogo también incluye adaptadores para Cursor y GitHub Copilot en VS Code. [Archivos que escribe cada adaptador](https://github.com/ChristianCruzArango/chalc-cli-adapter/blob/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/lib/targetfiles.mjs)."
+      },
+      {
+        "kind": "image",
+        "src": "images/blog/chalc-angular-setup.es.svg",
+        "caption": "Elijo un destino. Para Codex o agy, Chalc prepara AGENTS.md. Para Claude Code prepara CLAUDE.md. Los tres pueden consultar la misma arquitectura del proyecto."
+      },
+      {
+        "kind": "heading",
+        "text": "Qué cambia cuando pido una historia de usuario"
+      },
+      {
+        "kind": "paragraph",
+        "text": "En una mesa de ayuda, resolver un ticket puede requerir varias tareas. Si alguien lo cierra mientras queda trabajo pendiente, el ticket desaparece de la cola de abiertos y el equipo puede perderlo de vista. Supongamos que soporte pide evitar ese cierre. Guardo su petición en `cierre.md`, junto a la carpeta del proyecto."
+      },
+      {
+        "kind": "quote",
+        "text": "Como agente de soporte, quiero que un ticket siga abierto mientras tenga tareas pendientes y poder cerrarlo cuando complete la última."
+      },
+      {
+        "kind": "terminal",
+        "lines": [
+          "cd mesa-de-ayuda",
+          "chalc spec --doc ../cierre.md --name cierre-ticket"
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "text": "`chalc spec` copia la petición original a `specs/001-cierre-ticket/hu.md` y prepara tres plantillas en esa carpeta. En `spec.md` se escribe qué debe ocurrir, en `plan.md` se acuerda cómo hacerlo y en `tasks.md` se desglosa el trabajo. Ahí entra el agente. En mi CLI le pido «Lee la historia y propón cómo probar el cierre de un ticket cuando queda una tarea pendiente y cuando ya se completaron todas». Para esa tarea puedo recurrir a los ocho roles documentados en `.chalc/roles/`. [Qué prepara chalc spec](https://github.com/ChristianCruzArango/chalc-cli-adapter/blob/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/README.es.md#L352-L366)."
+      },
+      {
+        "kind": "steps",
+        "items": [
+          "El **especificador** escribe los dos criterios de aceptación y el **analista** los contrasta con la historia. El **diseñador** propone cómo indicar qué tarea impide el cierre. Yo reviso la propuesta antes de pasar a código.",
+          "El **líder** ordena el trabajo. El **desarrollador** prepara un ticket con dos tareas, completa una e intenta cerrarlo. La prueba debe detectar si el ticket pasa a cerrado antes de tiempo. Después del cambio comprueba también que el agente de soporte pueda cerrarlo al completar la segunda tarea.",
+          "El rol de **seguridad** revisa quién tiene permiso para cerrar tickets. El **revisor** comprueba que el estado guardado siga siendo «abierto» cuando queda trabajo. El **endurecedor** examina casos límite, por ejemplo, qué ocurre si dos personas intentan cerrar el mismo ticket a la vez."
+        ]
+      },
+      {
+        "kind": "heading",
+        "text": "Por qué creé chalc-teams para trabajar con varias historias"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Supongamos que para la mesa de ayuda me piden la regla de cierre de tickets y un filtro por estado para la bandeja de soporte. Podría abrir dos sesiones y repartir el trabajo a mano. Pero entonces me tocaría recordar quién modifica la lógica de cierre, avisar si ambas historias tocan el mismo archivo y averiguar qué versión revisó cada agente. Creé `chalc-teams` para que esas decisiones y sus resultados se puedan consultar en el proyecto. [Cómo registra Chalc el trabajo del equipo](https://github.com/ChristianCruzArango/chalc-cli-adapter/blob/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/README.es.md#L1246-L1276)."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Con una sola historia uso `chalc-spec`. Cuando quiero trabajar las dos juntas, le doy ambas a `chalc-teams` dentro del asistente que ya tengo abierto. Por ejemplo, si guardé las peticiones en dos archivos, en Claude Code o en `agy` escribo `/chalc-teams ../cierre.md ../filtros.md`. En Codex CLI escribo `$chalc-teams ../cierre.md ../filtros.md`. La sesión coordina los roles. En `.chalc/team.json` puedo elegir para cada rol un subagente del propio asistente o el comando de otro agente. Así puedo aprovechar las CLI que ya uso también para trabajar en equipo. [Instrucciones que Chalc instala en el asistente](https://github.com/ChristianCruzArango/chalc-cli-adapter/blob/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/lib/targetkit/teamscommand.mjs)."
+      },
+      {
+        "kind": "steps",
+        "items": [
+          "**Primero apruebo el alcance.** Cada historia tiene su especificación. En el plan queda qué archivos puede tocar y si depende de la otra. Si la regla de cierre y el filtro son independientes, pueden avanzar en paralelo. Si ambos planes incluyen el mismo archivo, Chalc los pone en turnos distintos.",
+          "**Cada entrega se revisa por separado.** Cada especificación tiene un desarrollador, una rama y una carpeta de trabajo de Git (`worktree`). Al entregar, seguridad y revisión dejan su veredicto sobre el commit concreto. Con `node .chalc/team.mjs status` puedo ver qué historia espera revisión o cuál quedó bloqueada.",
+          "**Compruebo que funcionen juntas.** Chalc reúne las entregas revisadas en una rama de integración y ejecuta las pruebas después de cada unión. Si una prueba detecta que el filtro de abiertos oculta un ticket que aún tiene tareas pendientes, la integración se detiene. Cuando el equipo termina la revisión de cierre, yo decido si fusiono esa rama con la mía. [Integración y cierre en Chalc](https://github.com/ChristianCruzArango/chalc-cli-adapter/blob/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/README.es.md#L1378-L1397)."
+        ]
+      },
+      {
+        "kind": "heading",
+        "text": "Lo que gano y lo que me toca mantener"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Lo que más gano es poder mejorar una regla una sola vez. Si el revisor solo comprueba que el botón «Cerrar» esté deshabilitado, puedo ajustar su guía para que verifique también qué ocurre al solicitar el cierre directamente al servicio. El cambio se puede discutir en Git y aplicar en los proyectos que lo necesiten. A un compañero que trabaja con Claude Code le puedo compartir ese criterio aunque yo haya hecho la tarea entera en Codex."
+      },
+      {
+        "kind": "paragraph",
+        "text": "El coste está en los adaptadores. Si un proveedor cambia dónde busca sus instrucciones o cómo registra una herramienta, me toca ajustar Chalc y probarlo. En un proyecto pequeño con un solo asistente, puede salirme más barato escribir sus instrucciones a mano. El equipador me compensa cuando esas reglas sirven a más personas o proyectos. Para experimentar con un modelo local, el repositorio incluye una consola opcional, `chalc-cli`. Para el trabajo diario prefiero mantener las reglas que le dan forma al proyecto y aprovechar la consola que cada persona ya sabe usar. [Consola opcional de Chalc](https://github.com/ChristianCruzArango/chalc-cli-adapter/blob/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/cli/README.md)."
+      },
+      {
+        "kind": "heading",
+        "text": "Para leer más"
+      },
+      {
+        "kind": "steps",
+        "items": [
+          "Para reproducir la creación de la mesa de ayuda. [Guía de chalc init](https://github.com/ChristianCruzArango/chalc-cli-adapter/blob/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/README.es.md#crear-desde-cero-chalc-init).",
+          "Para ver qué responsabilidad y qué archivos corresponden a cada rol. [Catálogo de agentes de Chalc](https://github.com/ChristianCruzArango/chalc-cli-adapter/tree/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/catalog/agents).",
+          "Para consultar las convenciones que aprovecha el equipador. [Instrucciones de Codex CLI](https://developers.openai.com/codex/guides/agents-md/) · [Subagentes de Claude Code](https://code.claude.com/docs/en/sub-agents) · [Configuración de Antigravity](https://antigravity.google/docs/customization-discovery/)."
+        ]
+      }
+    ],
+    "en": [
+      {
+        "kind": "paragraph",
+        "text": "If I open an Angular project in Codex CLI, Claude Code, or Antigravity CLI (`agy`), I already have a tool that can read the code, edit a component, and run the tests. What none of them can decide for me is where I want the business logic to live, what needs to be written down before changing a business rule, or what evidence I’ll accept in review. I built **Chalc** to put those answers in the project and keep working in the CLI I already use. [Chalc repository](https://github.com/ChristianCruzArango/chalc-cli-adapter)."
+      },
+      {
+        "kind": "heading",
+        "text": "What I’d have to build into another CLI"
+      },
+      {
+        "kind": "paragraph",
+        "text": "A CLI is a command-line interface. When I open an agent in my terminal, the **harness** behind it manages the conversation, gives the model tools, and enforces session permissions. If my own console were the entry point to the project, I’d have to maintain that behavior too. I’d rather use what Codex CLI, Claude Code, and `agy` already provide and spend that effort on decisions specific to my team. [How Codex runs tools](https://openai.com/index/unrolling-the-codex-agent-loop/) · [How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works)."
+      },
+      {
+        "kind": "paragraph",
+        "text": "I wanted to solve something I could share even with a teammate who uses a different tool. If we agree that ticket screens belong in `features/`, for instance, I want to review that decision in Git, show it to someone joining the team, and apply it to the next project. All that takes is a tool that prepares the files each assistant knows how to read. That’s what I mean by **equipping a project**. I run `chalc init` in the terminal, it prepares the repository, and it exits. Then I open my usual CLI."
+      },
+      {
+        "kind": "heading",
+        "text": "What chalc init puts in the repository"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Take a help desk where a support team logs and resolves tickets. To set up that application in Angular, I run this command from the directory that will contain the project."
+      },
+      {
+        "kind": "terminal",
+        "lines": [
+          "chalc init angular mesa-de-ayuda --no-ai"
+        ]
+      },
+      {
+        "kind": "steps",
+        "items": [
+          "**I choose how to organize the project.** I describe the app and pick an architecture from the catalog. I choose `modular-feature-first` to keep the ticket screens and logic together. With `--no-ai`, I can make that choice without consulting a model.",
+          "**Chalc creates and documents the structure.** Once I confirm, it runs `ng new`, prepares `core`, `shared`, and `features` under `src/app`, and writes the rules in `docs/architecture.md`. Under `specs/`, it leaves the project constitution and templates for user stories.",
+          "**It equips the assistant I chose.** The Angular rule selects the `angular-developer` guide and the `angular-cli` server. The guide explains how to work in Angular. The server lets the agent look up documentation during a session using MCP, a protocol for connecting tools. The selection is recorded in `.chalc.json`. I can use `chalc verify` to check the directories, documentation, and module boundaries. [Chalc’s Angular rule](https://github.com/ChristianCruzArango/chalc-cli-adapter/blob/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/rules/angular.json) · [Angular’s MCP server](https://angular.dev/ai/mcp)."
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "text": "If the app already exists, I can equip it from its directory with `chalc --target codex`, `chalc --target claude`, or `chalc --target antigravity`. Then I open `codex`, `claude`, or `agy` in that same directory. The catalog also includes adapters for Cursor and GitHub Copilot in VS Code. [Files written by each adapter](https://github.com/ChristianCruzArango/chalc-cli-adapter/blob/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/lib/targetfiles.mjs)."
+      },
+      {
+        "kind": "image",
+        "src": "images/blog/chalc-angular-setup.en.svg",
+        "caption": "I choose one target. Chalc prepares AGENTS.md for Codex or agy, and CLAUDE.md for Claude Code. All three can consult the same project architecture."
+      },
+      {
+        "kind": "heading",
+        "text": "What changes when I ask for a user story"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Resolving a support ticket can take several tasks. If someone closes it while work is still pending, the ticket drops out of the open queue and the team can lose track of it. Suppose support asks for a way to prevent that. I save their request in `cierre.md`, alongside the project directory."
+      },
+      {
+        "kind": "quote",
+        "text": "As a support agent, I want a ticket to stay open while any tasks are pending and to be able to close it once I finish the last one."
+      },
+      {
+        "kind": "terminal",
+        "lines": [
+          "cd mesa-de-ayuda",
+          "chalc spec --doc ../cierre.md --name cierre-ticket"
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "text": "`chalc spec` copies the original request into `specs/001-cierre-ticket/hu.md` and prepares three templates alongside it. `spec.md` records the expected behavior, `plan.md` describes the agreed approach, and `tasks.md` breaks down the work. This is where the agent comes in. In my CLI I ask, “Read the story and propose a way to test closing a ticket with one task left and with all tasks complete.” I can draw on the eight roles documented in `.chalc/roles/` for that work. [What chalc spec prepares](https://github.com/ChristianCruzArango/chalc-cli-adapter/blob/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/README.md#L351-L365)."
+      },
+      {
+        "kind": "steps",
+        "items": [
+          "The **specifier** writes both acceptance criteria and the **analyst** checks them against the story. The **designer** proposes how to show which task is blocking closure. I review the proposal before implementation.",
+          "The **lead** organizes the work. The **developer** sets up a ticket with two tasks, completes one, and tries to close the ticket. The test should catch a ticket that closes too early. After making the change, the developer also checks that the support agent can close it once the second task is complete.",
+          "The **security reviewer** checks who has permission to close tickets. The **reviewer** verifies that a ticket with unfinished work is still recorded as open. The **hardening reviewer** checks edge cases, such as two people trying to close the same ticket at the same time."
+        ]
+      },
+      {
+        "kind": "heading",
+        "text": "Why I built chalc-teams for work that spans several user stories"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Suppose the help desk needs two changes. One is the rule for closing tickets. The other is a status filter for the support queue. I could open two sessions and split the work myself. Then I’d have to remember who is changing the closure rule, flag any file both stories touch, and figure out which revision each agent reviewed. I built `chalc-teams` so I can look up those decisions and their outcomes in the project. [How Chalc records the team’s work](https://github.com/ChristianCruzArango/chalc-cli-adapter/blob/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/README.md#L1247-L1277)."
+      },
+      {
+        "kind": "paragraph",
+        "text": "For one story I use `chalc-spec`. When I want to work on both together, I give them to `chalc-teams` in the assistant I already have open. For example, if I saved the requests in two files, I type `/chalc-teams ../cierre.md ../filtros.md` in Claude Code or `agy`. In Codex CLI I type `$chalc-teams ../cierre.md ../filtros.md`. The session coordinates the roles. In `.chalc/team.json` I can give a role to one of the assistant’s own subagents or configure a command to call another agent. That lets me use the same CLIs for teamwork, too. [Instructions Chalc installs in the assistant](https://github.com/ChristianCruzArango/chalc-cli-adapter/blob/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/lib/targetkit/teamscommand.mjs)."
+      },
+      {
+        "kind": "steps",
+        "items": [
+          "**First I approve the scope.** Each story gets a specification. Its plan records the files it can change and whether it depends on the other story. If the closure rule and the queue filter are independent, work can proceed in parallel. If both plans name the same file, Chalc schedules them separately.",
+          "**Each change gets its own review.** Each specification gets a developer, a branch, and a Git working directory (a worktree). At delivery, the security reviewer and code reviewer record their verdicts against the specific commit. I can run `node .chalc/team.mjs status` to see which story is waiting for review or where work is blocked.",
+          "**I check that the changes work together.** Chalc brings the reviewed changes into an integration branch and runs the tests after each merge. If a test catches the open-ticket filter hiding a ticket that still has pending tasks, integration stops. Once the team has reviewed the combined result, I decide whether to merge that branch into mine. [Integration and closure in Chalc](https://github.com/ChristianCruzArango/chalc-cli-adapter/blob/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/README.md#L1379-L1398)."
+        ]
+      },
+      {
+        "kind": "heading",
+        "text": "What I gain and what I have to maintain"
+      },
+      {
+        "kind": "paragraph",
+        "text": "The biggest gain for me is being able to improve a rule once. If the reviewer only checks that the Close button is disabled, I can update its guide to also check what happens when a client asks the service to close the ticket directly. We can discuss that change in Git and apply it to the projects that need it. A teammate using Claude Code can use that criterion even if I did the whole task in Codex."
+      },
+      {
+        "kind": "paragraph",
+        "text": "The cost is in the adapters. If a provider changes where it looks for instructions or how it registers a tool, I have to update Chalc and test it. On a small project with one assistant, writing its instructions by hand may take less time. The setup tool earns its keep when more people or projects can use those rules. For experiments with a local model, the repository includes an optional console, `chalc-cli`. For everyday work I’d rather maintain the rules that shape the project and use the console each person already knows. [Chalc’s optional console](https://github.com/ChristianCruzArango/chalc-cli-adapter/blob/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/cli/README.md)."
+      },
+      {
+        "kind": "heading",
+        "text": "Further reading"
+      },
+      {
+        "kind": "steps",
+        "items": [
+          "To reproduce the help desk setup. [Guide to chalc init](https://github.com/ChristianCruzArango/chalc-cli-adapter/blob/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/README.md).",
+          "To see the responsibilities and files assigned to each role. [Chalc’s agent catalog](https://github.com/ChristianCruzArango/chalc-cli-adapter/tree/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/catalog/agents).",
+          "For the conventions the setup tool relies on. [Codex CLI project instructions](https://developers.openai.com/codex/guides/agents-md/) · [Claude Code subagents](https://code.claude.com/docs/en/sub-agents) · [Antigravity customization](https://antigravity.google/docs/customization-discovery/)."
+        ]
+      }
+    ]
+  }
+}

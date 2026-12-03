@@ -1,0 +1,11 @@
+¿Para qué crear otra CLI si ya puedo abrir Codex CLI, Claude Code o Antigravity CLI y trabajar en mi repositorio?
+
+Lo que acababa explicando una y otra vez era cómo trabajamos en el proyecto. ¿Dónde va una regla de negocio? ¿Qué debe comprobar una prueba? ¿Quién decide si una historia está lista?
+
+Por eso creé Chalc. Con chalc init dejo la arquitectura, las guías y los criterios de revisión junto al código. Después abro la CLI que prefiero.
+
+En la nota uso el ejemplo de una mesa de ayuda. Un ticket con tareas pendientes debe seguir abierto aunque alguien intente cerrarlo. Ese criterio se puede revisar en Git y comprobar desde cualquiera de las tres herramientas. También cuento cómo uso chalc-teams cuando varias historias pueden tocar los mismos archivos y qué trabajo supone mantener los adaptadores.
+
+https://cacruz.com/daily/equip-the-repo-before-opening-the-agent
+
+#IngenieríaDeSoftware #AgentesDeIA #Chalc

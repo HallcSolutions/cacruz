@@ -6,6 +6,10 @@ That’s why I built Chalc. With chalc init, I keep the architecture, working gu
 
 In the article, I use a help desk as an example. A ticket with unfinished tasks should stay open even when someone tries to close it. The team can review that rule in Git and test it from any of the three tools. I also cover how I use chalc-teams when several stories might touch the same files, and what it takes to maintain the adapters.
 
+Read the full article
 https://cacruz.com/daily/equip-the-repo-before-opening-the-agent
+
+Explore the Chalc source code on GitHub
+https://github.com/ChristianCruzArango/chalc-cli-adapter
 
 #SoftwareEngineering #AIAgents #Chalc

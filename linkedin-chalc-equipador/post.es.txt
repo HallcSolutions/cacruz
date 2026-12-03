@@ -6,6 +6,10 @@ Por eso creé Chalc. Con chalc init dejo la arquitectura, las guías y los crite
 
 En la nota uso el ejemplo de una mesa de ayuda. Un ticket con tareas pendientes debe seguir abierto aunque alguien intente cerrarlo. Ese criterio se puede revisar en Git y comprobar desde cualquiera de las tres herramientas. También cuento cómo uso chalc-teams cuando varias historias pueden tocar los mismos archivos y qué trabajo supone mantener los adaptadores.
 
+Lee la nota completa
 https://cacruz.com/daily/equip-the-repo-before-opening-the-agent
+
+Explora el código de Chalc en GitHub
+https://github.com/ChristianCruzArango/chalc-cli-adapter
 
 #IngenieríaDeSoftware #AgentesDeIA #Chalc

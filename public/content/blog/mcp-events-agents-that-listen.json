@@ -1,0 +1,657 @@
+{
+  "slug": "mcp-events-agents-that-listen",
+  "date": "2026-12-07",
+  "title": {
+    "es": "MCP Events: qué problema resuelve y cómo crear un servidor que avise a tus agentes",
+    "en": "MCP Events: what problem it solves and how to build a server that notifies your agents"
+  },
+  "summary": {
+    "es": "MCP solo responde cuando le preguntan, así que el agente no se entera de lo que cambia afuera. MCP Events (SEP-3415) lo resuelve. Explico para qué sirve, cómo son sus eventos, poll, push y webhook, cómo crear un servidor que los emita y cómo Chalc lo configura en cada proyecto.",
+    "en": "MCP only answers when asked, so the agent doesn't learn what changes outside. MCP Events (SEP-3415) fixes that. I explain what it's for, what its events look like, poll, push, and webhook, how to build a server that emits them, and how Chalc configures it in each project."
+  },
+  "tags": [
+    "mcp",
+    "agentes",
+    "chalc"
+  ],
+  "body": {
+    "es": [
+      {
+        "kind": "paragraph",
+        "text": "Le pido a un agente que me ayude con un despliegue y me paso a otra tarea. A los diez minutos el despliegue falla. El agente no dice nada, y no es por descuido: no tiene cómo saberlo. Solo se enteraría si yo volviera a preguntarle."
+      },
+      {
+        "kind": "quote",
+        "text": "Hasta ahora el agente solo se entera si pregunta. Con MCP Events, el servidor puede avisarle."
+      },
+      {
+        "kind": "image",
+        "src": "images/blog/mcp-events-listen.es.svg",
+        "caption": "Sin eventos, alguien tiene que volver a preguntar. Con eventos, el servidor avisa en cuanto algo pasa y el agente reacciona."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Esa es la idea detrás de MCP Events. En esta nota explico qué problema resuelve, para qué sirve, cómo son sus eventos y sus tres modos de entrega, cómo se crea un servidor que los emita y qué papel tiene Chalc, que no es un servidor MCP sino el configurador que lo deja listo en cada proyecto."
+      },
+      {
+        "kind": "heading",
+        "text": "El problema: MCP solo responde cuando le preguntan"
+      },
+      {
+        "kind": "paragraph",
+        "text": "MCP es el protocolo con el que los agentes se conectan a herramientas externas: una base de datos, un repositorio, un sistema de despliegues. Funciona por petición: el agente llama a una herramienta o lee un recurso, y el servidor responde. Si algo cambia del otro lado mientras nadie pregunta, el agente no lo sabe. [Qué es un agente de IA](/daily/what-is-an-ai-agent)."
+      },
+      {
+        "kind": "paragraph",
+        "text": "La propia SEP lo resume así: hasta ahora, un cliente solo se enteraba de un cambio preguntando una y otra vez o manteniendo una conexión abierta, y no había una forma estándar de que el servidor dijera qué se puede vigilar, con qué parámetros y qué va a entregar. Si esa pregunta repetida la hace el agente llamando a una herramienta, cada vuelta pasa por el modelo aunque no haya pasado nada. MCP ya tenía notificaciones, como «este recurso cambió», pero la SEP explica sus límites: no llevan parámetros, necesitan una conexión abierta y no se pueden retomar si la conexión se cae."
+      },
+      {
+        "kind": "heading",
+        "text": "Para qué sirve: que el servidor avise cuando algo pasa"
+      },
+      {
+        "kind": "paragraph",
+        "text": "MCP Events es una extensión del protocolo, la [SEP-3415](https://modelcontextprotocol.io/seps/3415-events-extension). Una SEP es una propuesta formal de cambio a la especificación de MCP. La SEP-3415 figura con estado *Final* en la página oficial, se aplica desde la revisión del protocolo `2026-07-28` y se identifica como `io.modelcontextprotocol/events`."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Con ella, un servidor declara «estas son las cosas que pueden pasar aquí» y el cliente se suscribe a las que le interesan. La consulta repetida la hace el SDK del cliente, no el modelo: el modelo solo ve los eventos que llegan. Estos son ejemplos que la propia SEP menciona:"
+      },
+      {
+        "kind": "steps",
+        "items": [
+          "**Correo:** un correo nuevo que llega a la bandeja de entrada.",
+          "**Repositorios:** un push o actividad en un pull request de GitHub.",
+          "**Incidentes:** un incidente P1 que se abre en PagerDuty para un servicio.",
+          "**Mensajería:** un mensaje nuevo en un canal de Slack.",
+          "**Integración continua:** un agente de código que sigue una sola ejecución de CI hasta que termina."
+        ]
+      },
+      {
+        "kind": "heading",
+        "text": "Cómo es un evento: un tipo declarado y sus ocurrencias"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Hay que distinguir dos cosas. El **tipo de evento** es la declaración: «aquí puede pasar `deploy.failed`». La **ocurrencia** es cada vez que pasa de verdad. El servidor publica sus tipos con `events/list`, y cada tipo tiene cinco piezas:"
+      },
+      {
+        "kind": "steps",
+        "items": [
+          "**`name`**: el nombre del evento, por ejemplo `deploy.failed`.",
+          "**`description`**: qué significa, en lenguaje natural.",
+          "**`delivery`**: los modos de entrega que ofrece, de entre `poll`, `push` y `webhook`.",
+          "**`inputSchema`**: los argumentos que acepta la suscripción (JSON Schema). Por ejemplo, «solo los despliegues del servicio `api`».",
+          "**`payloadSchema`**: la forma de los datos que trae cada ocurrencia."
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "text": "Cada ocurrencia que llega trae un `eventId`, su `name`, un `timestamp` y los datos en `data`. El `eventId` es lo que permite descartar duplicados. Cuando el origen guarda historial y el cliente retoma desde su último cursor, la SEP garantiza entrega *at-least-once* en los tres modos: nada se pierde, pero una misma ocurrencia puede llegar dos veces. Los eventos que el servidor solo guarda en memoria son *at-most-once* si se reinicia: lo que no alcanzó a entregar se pierde."
+      },
+      {
+        "kind": "heading",
+        "text": "Poll, push y webhook: tres formas de recibir el mismo aviso"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Un modo de entrega responde a dos preguntas: quién inicia la comunicación y qué tiene que quedar abierto entre el cliente y el servidor. Para verlo tomo uno de los ejemplos de la SEP, el evento `email.received` («llegó un correo nuevo»), y lo sigo por los tres modos. El evento es el mismo; lo que cambia es cómo llega."
+      },
+      {
+        "kind": "heading",
+        "text": "Poll: el cliente pregunta cada cierto tiempo"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Es como revisar el buzón: vas, miras si hay algo y vuelves más tarde. El cliente llama a `events/poll` con el nombre del evento y un `cursor`, que marca hasta dónde ya leyó. El servidor responde con los eventos nuevos desde ese punto, un cursor actualizado y `nextPollMs`, el tiempo que recomienda esperar antes de volver a preguntar."
+      },
+      {
+        "kind": "terminal",
+        "lines": [
+          "→ events/poll { name: \"email.received\", cursor: null }",
+          "← { events: [], cursor: \"c1\", nextPollMs: 30000 }     # nada nuevo: vuelve en 30 s",
+          "→ events/poll { name: \"email.received\", cursor: \"c1\" }",
+          "← { events: [ { eventId: \"evt_001\", name: \"email.received\", data: { subject: \"…\" } } ],",
+          "    cursor: \"c2\", hasMore: false, truncated: false, nextPollMs: 30000 }"
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "text": "Tres campos merecen atención. La primera consulta lleva `cursor: null`, que significa «empieza desde ahora», no «dame todo el historial». Si la respuesta trae `hasMore: true`, quedan eventos pendientes y el cliente pregunta de nuevo sin esperar. Y `truncated: true` es la forma en que el servidor avisa de que pudo saltarse eventos; la SEP le pide al cliente tratarlo como un hueco y, si importa, volver a consultar el estado real con herramientas."
+      },
+      {
+        "kind": "paragraph",
+        "text": "**Ventaja:** el servidor no guarda nada entre consultas, porque el cursor lo lleva el cliente; funciona incluso con servidores que se apagan entre peticiones. **Costo:** el aviso no llega en el momento, sino en la siguiente consulta."
+      },
+      {
+        "kind": "heading",
+        "text": "Push: el servidor avisa por una conexión que queda abierta"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Es como una llamada que no cuelgas: mientras la línea siga abierta, el otro lado te habla en cuanto pasa algo. El cliente llama a `events/stream` y esa petición no termina. El servidor confirma la suscripción con `notifications/events/active` y, desde ahí, envía cada evento como una notificación `notifications/events/event` en el momento en que ocurre."
+      },
+      {
+        "kind": "terminal",
+        "lines": [
+          "→ events/stream { name: \"email.received\", cursor: null, heartbeatMs: 15000 }",
+          "← notifications/events/active    { cursor: \"c1\" }      # suscripción lista",
+          "← notifications/events/heartbeat { cursor: \"c1\" }      # sigo aquí",
+          "← notifications/events/event     { eventId: \"evt_001\", data: { … }, cursor: \"c2\" }",
+          "   … la petición sigue abierta hasta que el cliente la cancela"
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "text": "Como pueden pasar minutos sin eventos, el servidor envía un *heartbeat* periódico para demostrar que la conexión sigue viva. Si el cliente pasa tres intervalos sin recibir nada, da la conexión por muerta y se reconecta con el último cursor que vio; así no pierde lo que ocurrió mientras tanto."
+      },
+      {
+        "kind": "paragraph",
+        "text": "**Ventaja:** el aviso llega casi al instante. **Costo:** cada suscripción ocupa una conexión abierta todo el tiempo, algo difícil para servicios que se apagan cuando no tienen tráfico."
+      },
+      {
+        "kind": "heading",
+        "text": "Webhook: el servidor te escribe a una dirección que le diste"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Es como dejar tu dirección para que te envíen una carta: no tienes que ir a buscarla ni quedarte al teléfono. El cliente llama a `events/subscribe` con una URL `https` y un secreto. Desde ese momento, cada vez que ocurre el evento, el servidor hace un POST a esa URL. Entre los dos no queda ninguna conexión abierta."
+      },
+      {
+        "kind": "terminal",
+        "lines": [
+          "→ events/subscribe { name: \"email.received\",",
+          "     delivery: { mode: \"webhook\", url: \"https://example.com/hooks\", secret: \"whsec_…\" } }",
+          "← { id: \"sub_a3f1…\", refreshBefore: \"2026-12-07T16:30:00Z\", cursor: \"c1\" }",
+          "   … más tarde, cuando llega un correo:",
+          "POST https://example.com/hooks   webhook-signature: v1,<HMAC-SHA256>",
+          "   { eventId: \"evt_001\", name: \"email.received\", data: { … } }",
+          "← 200 OK"
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "text": "Esta comodidad trae dos obligaciones. La suscripción vence: el cliente tiene que renovarla antes de `refreshBefore` o deja de recibir eventos. Y cada POST llega firmado con el secreto, así que el receptor comprueba la firma antes de creerle."
+      },
+      {
+        "kind": "paragraph",
+        "text": "**Ventaja:** aviso inmediato sin conexión abierta. **Costo:** el cliente necesita una URL pública alcanzable desde internet (puede ser un proxy que reciba los avisos por él), y el servidor solo acepta la suscripción de quien se autentica."
+      },
+      {
+        "kind": "paragraph",
+        "text": "¿Cuál elegir? La SEP no obliga a ninguno: cada tipo de evento declara los modos que ofrece y el cliente usa uno que pueda manejar. La pregunta práctica es qué puede sostener cada lado."
+      },
+      {
+        "kind": "image",
+        "src": "images/blog/mcp-events-delivery.es.svg",
+        "caption": "Push y webhook bajan la latencia, pero piden una conexión viva o una URL pública. La SEP llama a poll «el piso»: funciona con servidores sin estado y con clientes sin URL pública."
+      },
+      {
+        "kind": "heading",
+        "text": "Un evento avisa, pero no autoriza nada"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Es el punto que más me importa y el que se olvida con más facilidad. La SEP trata el contenido de un evento como un dato **no confiable**. Que llegue un `deploy.failed` no le da permiso al agente para revertir el despliegue por su cuenta. Si lo tomara como una orden, cualquiera que pudiera emitir un evento tendría una forma de meter instrucciones en el agente. El evento le dice qué pasó; lo que haga después sigue pasando por los permisos de siempre."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Para los webhooks, la SEP es todavía más estricta. Exige autenticación para suscribirse, solo acepta URLs `https`, valida la dirección de destino en el momento de entregar para evitar ataques de SSRF y firma cada envío con HMAC-SHA256 siguiendo el perfil de [Standard Webhooks](https://www.standardwebhooks.com/). El receptor tiene que verificar la firma antes de procesar el envío, debería rechazar los que tengan más de cinco minutos y puede descartar los reintentos por su `webhook-id`."
+      },
+      {
+        "kind": "heading",
+        "text": "Cómo se crea un servidor con eventos"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Lo más práctico es usar los SDK oficiales. Un detalle importante: el soporte está en pull requests abiertos y marcado como experimental, así que los nombres pueden cambiar antes de publicarse. Con eso claro, así se ve en el SDK de TypeScript un servidor que avisa cuando un despliegue falla:"
+      },
+      {
+        "kind": "terminal",
+        "lines": [
+          "import { McpServer } from '@modelcontextprotocol/server';",
+          "import { EventsExtension } from '@modelcontextprotocol/server/ext/events';",
+          "import * as z from 'zod/v4';",
+          "",
+          "const events = new EventsExtension();",
+          "const server = new McpServer({ name: 'deploys', version: '1.0.0' }, { extensions: [events] });",
+          "",
+          "const deployFailed = events.registerEvent('deploy.failed', {",
+          "  emitOnly: true,",
+          "  description: 'Un despliegue terminó con error',",
+          "  inputSchema: z.object({}),",
+          "  payloadSchema: z.object({ service: z.string(), reason: z.string() }),",
+          "});",
+          "",
+          "// donde tu sistema detecta el fallo:",
+          "await deployFailed.emit({ eventId: 'deploy-4812', data: { service: 'api', reason: 'healthcheck' } });"
+        ]
+      },
+      {
+        "kind": "steps",
+        "items": [
+          "**Crear la extensión y conectarla al servidor.** `EventsExtension` se pasa en `extensions` al crear el `McpServer`. Con eso el servidor anuncia `io.modelcontextprotocol/events` y responde `events/list`.",
+          "**Declarar el tipo con `registerEvent`.** Lleva el nombre, la descripción y dos esquemas de Zod: `inputSchema` para los argumentos de la suscripción y `payloadSchema` para los datos. Con `emitOnly: true`, tu código decide cuándo ocurre el evento.",
+          "**Emitir la ocurrencia con `emit`.** Se llama desde el punto del código donde detectas el fallo. Conviene pasar un `eventId` estable, como el id del despliegue, para que los duplicados se reconozcan.",
+          "**Dejar que el SDK responda las consultas.** No escribes el manejador de `events/poll`: el SDK guarda las ocurrencias recientes en memoria (por defecto, los últimos diez minutos y hasta 10 000 eventos) y administra el cursor. Si un cliente vuelve con un cursor que ya salió de esa ventana, recibe `truncated: true`. Lo emitido antes de un reinicio se pierde.",
+          "**Elegir los modos de entrega.** Con `delivery: { push: false }` en el tipo de evento, los clientes usan poll desde el principio. Para ofrecer webhooks, `EventsExtension` necesita además `webhookTtlMs`, `webhookSender` y `getPrincipal`, que identifica quién se suscribe."
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "text": "Si el cambio no lo detecta tu código sino que hay que consultarlo (por ejemplo, una tabla de la base de datos), en lugar de `emitOnly` se declara una función `check`: recibe el cursor y devuelve las ocurrencias nuevas y el cursor siguiente. En Python, el SDK ofrece lo mismo con `events.event(...)`, `.emit(...)` y el decorador `.check`, por ahora sin push."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Del otro lado, el cliente se suscribe y recorre las ocurrencias a medida que llegan:"
+      },
+      {
+        "kind": "terminal",
+        "lines": [
+          "import { Client } from '@modelcontextprotocol/client';",
+          "import { EventsClientExtension } from '@modelcontextprotocol/client/ext/events';",
+          "",
+          "const events = new EventsClientExtension();",
+          "const client = new Client({ name: 'my-app', version: '1.0.0' },",
+          "  { versionNegotiation: { mode: 'auto' }, extensions: [events] });",
+          "await client.connect(transport);",
+          "",
+          "const subscription = await events.subscribe({ name: 'deploy.failed' });",
+          "for await (const event of subscription) console.log(event.name, event.data);"
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "text": "En el día a día, ese cliente es el host: Claude Code, Codex o `agy`. Este código solo lo escribes si construyes tu propia aplicación o quieres probar el servidor. El SDK elige el modo sin que se lo pidas: webhook si lo configuraste; si no, push, y si push falla antes de empezar, poll."
+      },
+      {
+        "kind": "heading",
+        "text": "Dónde entra Chalc: lo configura, no lo emite"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Chalc no es un servidor MCP ni emite eventos. Es el configurador con el que equipo mis proyectos: lo ejecuto, deja en el repositorio las skills, las reglas y la configuración de los servidores MCP que lee cada herramienta, y termina. En esta historia su papel es uno: registrar el servidor de eventos en cada proyecto. [Por qué equipo mis proyectos en lugar de crear otra CLI](/daily/equip-the-repo-before-opening-the-agent)."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Para registrarlo uso `chalc configure` y elijo «Registrar MCP nuevo». El asistente pregunta el id, la descripción, el comando y sus argumentos, y escribe la entrada en su catálogo de servidores MCP (`catalog/mcp/`):"
+      },
+      {
+        "kind": "terminal",
+        "lines": [
+          "{",
+          "  \"id\": \"deploy-events\",",
+          "  \"kind\": \"stdio\",",
+          "  \"description\": \"Avisa cuando un despliegue falla\",",
+          "  \"requiresSecret\": false,",
+          "  \"server\": { \"command\": \"node\", \"args\": [\"${PROJECT}/.chalc/mcp/deploy-events/dist/index.js\"] }",
+          "}"
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "text": "Después, el mismo asistente la asocia a la regla del stack del proyecto, como obligatoria o como opcional; Postgres, por ejemplo, ya está como opcional en las reglas de NestJS y Fastify. Al equipar un proyecto que casa con esa regla, Chalc escribe la entrada en el archivo que lee cada host: `.mcp.json` para Claude Code, `.codex/config.toml` para Codex, `.cursor/mcp.json` para Cursor, `.vscode/mcp.json` para Copilot y `.agents/mcp_config.json` para Antigravity (`agy`). Chalc no incluye ni compila el servidor: el compilado va en `.chalc/mcp/deploy-events/dist/index.js`, igual que pide la entrada de Postgres. Cuando abro el agente, el host arranca el servidor por `stdio` y es él quien se suscribe a los eventos."
+      },
+      {
+        "kind": "image",
+        "src": "images/blog/mcp-events-chalc.es.svg",
+        "caption": "Chalc solo escribe la configuración y termina. El servidor de eventos es tuyo: el host lo arranca, se suscribe y el agente te avisa."
+      },
+      {
+        "kind": "heading",
+        "text": "Lo que todavía no está resuelto"
+      },
+      {
+        "kind": "paragraph",
+        "text": "La SEP figura con estado *Final*, pero la extensión todavía está en etapa Beta y el resto se mueve. Los SDK de TypeScript y Python tienen el soporte en pull requests abiertos y marcado como experimental; el de Python todavía no implementa push. Además, para que un agente escuche, el host tiene que implementar el cliente de eventos, y cada uno lo incorporará a su ritmo."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Hay algo que la SEP deja fuera a propósito: cómo llega el evento al agente. Puede inyectarse en la conversación, abrir un turno nuevo o quedar en cola para después; la SEP lo considera un asunto de cada aplicación y no lo fija."
+      },
+      {
+        "kind": "heading",
+        "text": "Lo que cambia de verdad"
+      },
+      {
+        "kind": "paragraph",
+        "text": "El agente deja de depender de que alguien le pregunte. Un despliegue que falla, un incidente que se abre o un trabajo que termina le llegan como un evento, con datos que puede usar, y la decisión de qué hacer sigue pasando por los permisos de siempre. Si te interesa cómo equipo mis proyectos, mira [mis proyectos](/projects). Y si quieres llevar algo así a tu equipo, hablemos en [para empresas](/for-companies)."
+      },
+      {
+        "kind": "heading",
+        "text": "Para leer más"
+      },
+      {
+        "kind": "steps",
+        "items": [
+          "[SEP-3415: Events Extension](https://modelcontextprotocol.io/seps/3415-events-extension): la especificación oficial completa, con los tres modos, los errores y la sección de seguridad.",
+          "[Eventos en el SDK de TypeScript](https://github.com/modelcontextprotocol/typescript-sdk/pull/3209): el pull request con `EventsExtension`, `registerEvent` y el cliente `EventsClientExtension`.",
+          "[Guía de eventos del SDK de TypeScript](https://github.com/modelcontextprotocol/typescript-sdk/blob/feature/ext-events-sep-3415/docs/servers/events.md): cómo declarar tipos, emitir ocurrencias y configurar webhooks en el servidor.",
+          "[Eventos en el SDK de Python](https://github.com/modelcontextprotocol/python-sdk/pull/3822): la versión experimental con poll y webhook.",
+          "[Guía de eventos del SDK de Python](https://github.com/modelcontextprotocol/python-sdk/blob/events-extension/docs/advanced/events.md): el mismo recorrido con `Events`, `.emit` y `.check`.",
+          "[Standard Webhooks](https://www.standardwebhooks.com/): el formato de firma que adopta la SEP para los webhooks.",
+          "[Catálogo de servidores MCP de Chalc](https://github.com/ChristianCruzArango/chalc-cli-adapter/tree/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/catalog/mcp): las entradas con las que Chalc registra cada servidor en los proyectos."
+        ]
+      }
+    ],
+    "en": [
+      {
+        "kind": "paragraph",
+        "text": "I ask an agent to help me with a deployment and move on to another task. Ten minutes later the deployment fails. The agent says nothing, and not out of carelessness: it has no way of knowing. It would only find out if I asked it again."
+      },
+      {
+        "kind": "quote",
+        "text": "Until now an agent only finds out if it asks. With MCP Events, the server can tell it."
+      },
+      {
+        "kind": "image",
+        "src": "images/blog/mcp-events-listen.en.svg",
+        "caption": "Without events, someone has to ask again. With events, the server tells the agent as soon as something happens and the agent reacts."
+      },
+      {
+        "kind": "paragraph",
+        "text": "That's the idea behind MCP Events. In this note I explain what problem it solves, what it's for, what its events and three delivery modes look like, how to build a server that emits them, and what role Chalc plays: it isn't an MCP server, it's the configurator that sets it up in each project."
+      },
+      {
+        "kind": "heading",
+        "text": "The problem: MCP only answers when asked"
+      },
+      {
+        "kind": "paragraph",
+        "text": "MCP is the protocol agents use to connect to external tools: a database, a repository, a deployment system. It works by request: the agent calls a tool or reads a resource, and the server answers. If something changes on the other side while nobody is asking, the agent doesn't know. [What an AI agent is](/daily/what-is-an-ai-agent)."
+      },
+      {
+        "kind": "paragraph",
+        "text": "As the SEP itself puts it, until now a client only learned about a change by asking over and over or by holding a connection open, and there was no standard way for the server to say what can be watched, with which parameters, and what it will deliver. If the agent does that repeated asking by calling a tool, every round goes through the model even when nothing happened. MCP already had notifications, like \"this resource changed\", but the SEP explains their limits: they carry no parameters, need an open connection, and can't be resumed if the connection drops."
+      },
+      {
+        "kind": "heading",
+        "text": "What it's for: the server tells you when something happens"
+      },
+      {
+        "kind": "paragraph",
+        "text": "MCP Events is an extension to the protocol, [SEP-3415](https://modelcontextprotocol.io/seps/3415-events-extension). A SEP is a formal proposal to change the MCP specification. SEP-3415 is listed as *Final* on the official page, applies from protocol revision `2026-07-28`, and is identified as `io.modelcontextprotocol/events`."
+      },
+      {
+        "kind": "paragraph",
+        "text": "With it, a server declares \"these are the things that can happen here\" and the client subscribes to the ones it cares about. The repeated checking is done by the client SDK, not the model: the model only sees the events that arrive. These are examples the SEP itself mentions:"
+      },
+      {
+        "kind": "steps",
+        "items": [
+          "**Email:** a new email arriving in the inbox.",
+          "**Repositories:** a push or pull request activity on GitHub.",
+          "**Incidents:** a P1 incident opened in PagerDuty for a service.",
+          "**Messaging:** a new message in a Slack channel.",
+          "**Continuous integration:** a coding agent following a single CI run until it finishes."
+        ]
+      },
+      {
+        "kind": "heading",
+        "text": "What an event is: a declared type and its occurrences"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Two things need separating. The **event type** is the declaration: \"`deploy.failed` can happen here\". The **occurrence** is each time it actually happens. The server publishes its types with `events/list`, and each type has five pieces:"
+      },
+      {
+        "kind": "steps",
+        "items": [
+          "**`name`**: the event name, for example `deploy.failed`.",
+          "**`description`**: what it means, in natural language.",
+          "**`delivery`**: the delivery modes it offers, from `poll`, `push`, and `webhook`.",
+          "**`inputSchema`**: the arguments the subscription accepts (JSON Schema). For example, \"only deployments of the `api` service\".",
+          "**`payloadSchema`**: the shape of the data each occurrence carries."
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "text": "Each occurrence that arrives carries an `eventId`, its `name`, a `timestamp`, and the data in `data`. The `eventId` is what lets you drop duplicates. When the source keeps history and the client resumes from its last cursor, the SEP guarantees *at-least-once* delivery in all three modes: nothing is lost, but the same occurrence can arrive twice. Events the server only keeps in memory are *at-most-once* across a restart: whatever it hadn't delivered is lost."
+      },
+      {
+        "kind": "heading",
+        "text": "Poll, push, and webhook: three ways to receive the same notice"
+      },
+      {
+        "kind": "paragraph",
+        "text": "A delivery mode answers two questions: who starts the conversation, and what has to stay open between client and server. To show it I take one of the SEP's examples, the `email.received` event (\"a new email arrived\"), and follow it through the three modes. The event is the same; what changes is how it arrives."
+      },
+      {
+        "kind": "heading",
+        "text": "Poll: the client asks every so often"
+      },
+      {
+        "kind": "paragraph",
+        "text": "It's like checking the mailbox: you go, see if there's anything, and come back later. The client calls `events/poll` with the event name and a `cursor` that marks how far it has read. The server answers with the new events since that point, an updated cursor, and `nextPollMs`, how long it recommends waiting before asking again."
+      },
+      {
+        "kind": "terminal",
+        "lines": [
+          "→ events/poll { name: \"email.received\", cursor: null }",
+          "← { events: [], cursor: \"c1\", nextPollMs: 30000 }     # nothing new: come back in 30 s",
+          "→ events/poll { name: \"email.received\", cursor: \"c1\" }",
+          "← { events: [ { eventId: \"evt_001\", name: \"email.received\", data: { subject: \"…\" } } ],",
+          "    cursor: \"c2\", hasMore: false, truncated: false, nextPollMs: 30000 }"
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "text": "Three fields deserve attention. The first poll sends `cursor: null`, which means \"start from now\", not \"give me the whole history\". If the answer has `hasMore: true`, events are still pending and the client asks again without waiting. And `truncated: true` is how the server signals it may have skipped events; the SEP asks the client to treat it as a gap and, if it matters, fetch the real state again with tools."
+      },
+      {
+        "kind": "paragraph",
+        "text": "**Upside:** the server keeps nothing between polls, because the client holds the cursor; it works even with servers that shut down between requests. **Cost:** the notice doesn't arrive right away, but on the next poll."
+      },
+      {
+        "kind": "heading",
+        "text": "Push: the server tells you over a connection that stays open"
+      },
+      {
+        "kind": "paragraph",
+        "text": "It's like a phone call you don't hang up: while the line is open, the other side speaks as soon as something happens. The client calls `events/stream` and that request doesn't end. The server confirms the subscription with `notifications/events/active` and, from then on, sends each event as a `notifications/events/event` notification the moment it happens."
+      },
+      {
+        "kind": "terminal",
+        "lines": [
+          "→ events/stream { name: \"email.received\", cursor: null, heartbeatMs: 15000 }",
+          "← notifications/events/active    { cursor: \"c1\" }      # subscription ready",
+          "← notifications/events/heartbeat { cursor: \"c1\" }      # still here",
+          "← notifications/events/event     { eventId: \"evt_001\", data: { … }, cursor: \"c2\" }",
+          "   … the request stays open until the client cancels it"
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "text": "Since minutes can go by without events, the server sends a periodic *heartbeat* to prove the connection is alive. If the client goes three intervals without hearing anything, it treats the connection as dead and reconnects with the last cursor it saw, so it doesn't lose what happened in between."
+      },
+      {
+        "kind": "paragraph",
+        "text": "**Upside:** the notice arrives almost instantly. **Cost:** each subscription holds an open connection the whole time, which is hard for services that shut down when there's no traffic."
+      },
+      {
+        "kind": "heading",
+        "text": "Webhook: the server writes to an address you gave it"
+      },
+      {
+        "kind": "paragraph",
+        "text": "It's like leaving your address so someone can mail you a letter: you don't have to go get it or stay on the phone. The client calls `events/subscribe` with an `https` URL and a secret. From then on, every time the event happens, the server sends a POST to that URL. No connection stays open between them."
+      },
+      {
+        "kind": "terminal",
+        "lines": [
+          "→ events/subscribe { name: \"email.received\",",
+          "     delivery: { mode: \"webhook\", url: \"https://example.com/hooks\", secret: \"whsec_…\" } }",
+          "← { id: \"sub_a3f1…\", refreshBefore: \"2026-12-07T16:30:00Z\", cursor: \"c1\" }",
+          "   … later, when an email arrives:",
+          "POST https://example.com/hooks   webhook-signature: v1,<HMAC-SHA256>",
+          "   { eventId: \"evt_001\", name: \"email.received\", data: { … } }",
+          "← 200 OK"
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "text": "That convenience comes with two obligations. The subscription expires: the client has to renew it before `refreshBefore` or it stops receiving events. And every POST arrives signed with the secret, so the receiver checks the signature before trusting it."
+      },
+      {
+        "kind": "paragraph",
+        "text": "**Upside:** immediate notice with no open connection. **Cost:** the client needs a public URL reachable from the internet (it can be a proxy that receives the notices for it), and the server only accepts subscriptions from authenticated callers."
+      },
+      {
+        "kind": "paragraph",
+        "text": "Which one to pick? The SEP mandates none: each event type declares the modes it offers and the client uses one it can handle. The practical question is what each side can sustain."
+      },
+      {
+        "kind": "image",
+        "src": "images/blog/mcp-events-delivery.en.svg",
+        "caption": "Push and webhook lower latency, but they need a live connection or a public URL. The SEP calls poll \"the floor\": it works with stateless servers and with clients that have no public URL."
+      },
+      {
+        "kind": "heading",
+        "text": "An event informs, but authorizes nothing"
+      },
+      {
+        "kind": "paragraph",
+        "text": "It's the point I care about most and the easiest one to forget. The SEP treats an event's content as **untrusted** data. A `deploy.failed` arriving doesn't give the agent permission to roll back the deployment on its own. If the agent took it as an order, anyone able to emit an event would have a way to slip instructions into the agent. The event tells it what happened; whatever it does next still goes through the usual permissions."
+      },
+      {
+        "kind": "paragraph",
+        "text": "For webhooks, the SEP is even stricter. It requires authentication to subscribe, only accepts `https` URLs, validates the destination address at delivery time to prevent SSRF attacks, and signs every delivery with HMAC-SHA256 following the [Standard Webhooks](https://www.standardwebhooks.com/) profile. The receiver must verify the signature before processing a delivery, should reject any older than five minutes, and can drop retries by their `webhook-id`."
+      },
+      {
+        "kind": "heading",
+        "text": "How to build a server with events"
+      },
+      {
+        "kind": "paragraph",
+        "text": "The most practical route is the official SDKs. One important detail: support lives in open pull requests and is marked experimental, so names may change before release. With that in mind, this is what a server that notifies when a deployment fails looks like in the TypeScript SDK:"
+      },
+      {
+        "kind": "terminal",
+        "lines": [
+          "import { McpServer } from '@modelcontextprotocol/server';",
+          "import { EventsExtension } from '@modelcontextprotocol/server/ext/events';",
+          "import * as z from 'zod/v4';",
+          "",
+          "const events = new EventsExtension();",
+          "const server = new McpServer({ name: 'deploys', version: '1.0.0' }, { extensions: [events] });",
+          "",
+          "const deployFailed = events.registerEvent('deploy.failed', {",
+          "  emitOnly: true,",
+          "  description: 'A deployment finished with an error',",
+          "  inputSchema: z.object({}),",
+          "  payloadSchema: z.object({ service: z.string(), reason: z.string() }),",
+          "});",
+          "",
+          "// wherever your system detects the failure:",
+          "await deployFailed.emit({ eventId: 'deploy-4812', data: { service: 'api', reason: 'healthcheck' } });"
+        ]
+      },
+      {
+        "kind": "steps",
+        "items": [
+          "**Create the extension and attach it to the server.** `EventsExtension` goes in `extensions` when you create the `McpServer`. With that, the server announces `io.modelcontextprotocol/events` and answers `events/list`.",
+          "**Declare the type with `registerEvent`.** It takes the name, the description, and two Zod schemas: `inputSchema` for the subscription arguments and `payloadSchema` for the data. With `emitOnly: true`, your code decides when the event happens.",
+          "**Emit the occurrence with `emit`.** Call it from the point in your code where you detect the failure. Pass a stable `eventId`, like the deployment id, so duplicates are recognized.",
+          "**Let the SDK answer the polls.** You don't write the `events/poll` handler: the SDK keeps recent occurrences in memory (by default, the last ten minutes and up to 10,000 events) and manages the cursor. If a client comes back with a cursor that has left that window, it gets `truncated: true`. Whatever was emitted before a restart is lost.",
+          "**Choose the delivery modes.** With `delivery: { push: false }` on the event type, clients use poll from the start. To offer webhooks, `EventsExtension` also needs `webhookTtlMs`, `webhookSender`, and `getPrincipal`, which identifies who is subscribing."
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "text": "If the change isn't detected by your code but has to be looked up (for example, in a database table), instead of `emitOnly` you declare a `check` function: it receives the cursor and returns the new occurrences and the next cursor. In Python, the SDK offers the same with `events.event(...)`, `.emit(...)`, and the `.check` decorator, without push for now."
+      },
+      {
+        "kind": "paragraph",
+        "text": "On the other side, the client subscribes and iterates over occurrences as they arrive:"
+      },
+      {
+        "kind": "terminal",
+        "lines": [
+          "import { Client } from '@modelcontextprotocol/client';",
+          "import { EventsClientExtension } from '@modelcontextprotocol/client/ext/events';",
+          "",
+          "const events = new EventsClientExtension();",
+          "const client = new Client({ name: 'my-app', version: '1.0.0' },",
+          "  { versionNegotiation: { mode: 'auto' }, extensions: [events] });",
+          "await client.connect(transport);",
+          "",
+          "const subscription = await events.subscribe({ name: 'deploy.failed' });",
+          "for await (const event of subscription) console.log(event.name, event.data);"
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "text": "Day to day, that client is the host: Claude Code, Codex, or `agy`. You only write this code if you're building your own application or want to test the server. The SDK picks the mode on its own: webhook if you configured one; otherwise push, and if push fails before it starts, poll."
+      },
+      {
+        "kind": "heading",
+        "text": "Where Chalc fits: it configures the server, it doesn't emit"
+      },
+      {
+        "kind": "paragraph",
+        "text": "Chalc isn't an MCP server and doesn't emit events. It's the configurator I use to equip my projects: I run it, it leaves in the repository the skills, the rules, and the MCP server configuration each tool reads, and it exits. In this story its role is one: registering the events server in each project. [Why I equip my projects instead of building another CLI](/daily/equip-the-repo-before-opening-the-agent)."
+      },
+      {
+        "kind": "paragraph",
+        "text": "To register it I run `chalc configure` and choose \"Register a new MCP\". The wizard asks for the id, the description, the command, and its arguments, and writes the entry to its MCP server catalog (`catalog/mcp/`):"
+      },
+      {
+        "kind": "terminal",
+        "lines": [
+          "{",
+          "  \"id\": \"deploy-events\",",
+          "  \"kind\": \"stdio\",",
+          "  \"description\": \"Notifies when a deployment fails\",",
+          "  \"requiresSecret\": false,",
+          "  \"server\": { \"command\": \"node\", \"args\": [\"${PROJECT}/.chalc/mcp/deploy-events/dist/index.js\"] }",
+          "}"
+        ]
+      },
+      {
+        "kind": "paragraph",
+        "text": "Then the same wizard attaches it to the rule for the project's stack, as required or optional; Postgres, for example, already sits as optional in the NestJS and Fastify rules. When equipping a project that matches that rule, Chalc writes the entry into the file each host reads: `.mcp.json` for Claude Code, `.codex/config.toml` for Codex, `.cursor/mcp.json` for Cursor, `.vscode/mcp.json` for Copilot, and `.agents/mcp_config.json` for Antigravity (`agy`). Chalc doesn't ship or build the server: the build goes in `.chalc/mcp/deploy-events/dist/index.js`, just as the Postgres entry asks. When I open the agent, the host starts the server over `stdio` and is the one that subscribes to the events."
+      },
+      {
+        "kind": "image",
+        "src": "images/blog/mcp-events-chalc.en.svg",
+        "caption": "Chalc only writes the configuration and exits. The events server is yours: the host starts it, subscribes, and the agent tells you."
+      },
+      {
+        "kind": "heading",
+        "text": "What isn't solved yet"
+      },
+      {
+        "kind": "paragraph",
+        "text": "The SEP has *Final* status, but the extension is still at the Beta stage and the rest is moving. The TypeScript and Python SDKs have support in open pull requests, marked experimental; the Python one doesn't implement push yet. On top of that, for an agent to listen, the host has to implement the events client, and each one will adopt it at its own pace."
+      },
+      {
+        "kind": "paragraph",
+        "text": "There's one thing the SEP deliberately leaves out: how the event reaches the agent. It can be injected into the conversation, start a new turn, or be queued for later; the SEP treats that as each application's concern and doesn't fix it."
+      },
+      {
+        "kind": "heading",
+        "text": "What really changes"
+      },
+      {
+        "kind": "paragraph",
+        "text": "The agent stops depending on someone asking. A failed deployment, a new incident, or a finished job reaches it as an event, with data it can use, and the decision about what to do still goes through the usual permissions. If you're curious how I equip my projects, take a look at [my projects](/projects). And if you want to bring something like this to your team, let's talk at [for companies](/for-companies)."
+      },
+      {
+        "kind": "heading",
+        "text": "Further reading"
+      },
+      {
+        "kind": "steps",
+        "items": [
+          "[SEP-3415: Events Extension](https://modelcontextprotocol.io/seps/3415-events-extension): the full official specification, with the three modes, the errors, and the security section.",
+          "[Events in the TypeScript SDK](https://github.com/modelcontextprotocol/typescript-sdk/pull/3209): the pull request with `EventsExtension`, `registerEvent`, and the `EventsClientExtension` client.",
+          "[TypeScript SDK events guide](https://github.com/modelcontextprotocol/typescript-sdk/blob/feature/ext-events-sep-3415/docs/servers/events.md): how to declare types, emit occurrences, and configure webhooks on the server.",
+          "[Events in the Python SDK](https://github.com/modelcontextprotocol/python-sdk/pull/3822): the experimental version with poll and webhook.",
+          "[Python SDK events guide](https://github.com/modelcontextprotocol/python-sdk/blob/events-extension/docs/advanced/events.md): the same walkthrough with `Events`, `.emit`, and `.check`.",
+          "[Standard Webhooks](https://www.standardwebhooks.com/): the signing format the SEP adopts for webhooks.",
+          "[Chalc's MCP server catalog](https://github.com/ChristianCruzArango/chalc-cli-adapter/tree/7852deff9f61a9c3c7ae3b7dcd58591246c69be7/catalog/mcp): the entries Chalc uses to register each server in projects."
+        ]
+      }
+    ]
+  }
+}

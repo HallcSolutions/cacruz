@@ -1,5 +1,22 @@
 [
   {
+    "slug": "mcp-events-agents-that-listen",
+    "date": "2026-12-07",
+    "title": {
+      "es": "MCP Events: qué problema resuelve y cómo crear un servidor que avise a tus agentes",
+      "en": "MCP Events: what problem it solves and how to build a server that notifies your agents"
+    },
+    "summary": {
+      "es": "MCP solo responde cuando le preguntan, así que el agente no se entera de lo que cambia afuera. MCP Events (SEP-3415) lo resuelve. Explico para qué sirve, cómo son sus eventos, poll, push y webhook, cómo crear un servidor que los emita y cómo Chalc lo configura en cada proyecto.",
+      "en": "MCP only answers when asked, so the agent doesn't learn what changes outside. MCP Events (SEP-3415) fixes that. I explain what it's for, what its events look like, poll, push, and webhook, how to build a server that emits them, and how Chalc configures it in each project."
+    },
+    "tags": [
+      "mcp",
+      "agentes",
+      "chalc"
+    ]
+  },
+  {
     "slug": "equip-the-repo-before-opening-the-agent",
     "date": "2026-12-03",
     "title": {

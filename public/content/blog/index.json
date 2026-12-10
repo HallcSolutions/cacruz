@@ -1,5 +1,23 @@
 [
   {
+    "slug": "build-an-eval-before-trusting-ai-code",
+    "date": "2026-12-10",
+    "title": {
+      "es": "Por qué no confío en el código de un agente sin un eval (y cómo construyo uno)",
+      "en": "Why I don't trust an agent's code without an eval (and how I build one)"
+    },
+    "summary": {
+      "es": "Un agente puede dejar los tests en verde cambiando el test. Explico por qué importa un eval, en qué se diferencia de un test, dónde entra en el flujo y cómo lo construyo paso a paso: tarea, trampa, entorno limpio, calificadores, varios intentos y lectura de resultados, con un caso real de Chalc que hasta a mí me corrigió.",
+      "en": "An agent can turn the tests green by changing the test. I explain why an eval matters, how it differs from a test, where it fits in the workflow, and how I build one step by step: task, trap, clean environment, graders, repeated trials, and reading the results, with a real Chalc case that even corrected me."
+    },
+    "tags": [
+      "evals",
+      "agentes",
+      "testing",
+      "chalc"
+    ]
+  },
+  {
     "slug": "mcp-events-agents-that-listen",
     "date": "2026-12-07",
     "title": {
